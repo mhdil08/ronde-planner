@@ -19,3 +19,36 @@ Waarom een melding bij 0 huizen:
 
 Omdat zonder straten is er nog geen ronde, dus een percentage is niet logisch. In JavaScript geeft 0 / 0 ook NaN.
 
+
+
+## Regel 2: benzinekost
+
+benzinekost = kilometers / 100 * verbruik * prijs per liter
+
+| Km | Verbruik per 100 km | Prijs per liter | Resultaat |
+|---|---|---|---|
+| 20 | 6 | 1,80 euro | 2,16 euro |
+| 0 | 6 | 1,80 euro | 0,00 euro |
+| -5 | 6 | 1,80 euro | melding: "Vul een getal van 0 of meer in" |
+| leeg | 6 | 1,80 euro | melding: "Vul een getal van 0 of meer in" |
+
+## Regel 3: netto winst
+
+netto winst = verdiend bedrag - benzinekost
+
+| Verdiend | Benzinekost | Resultaat |
+|---|---|---|
+| 80 euro | 2,16 euro | 77,84 euro |
+| 2 euro | 2,16 euro | -0,16 euro (verlies) |
+
+## Regel 4: verdienste per uur
+
+werktijd = finish - start - pauze
+per uur = netto winst / werktijd in uren
+
+| Netto winst | Start | Finish | Pauze | Resultaat |
+|---|---|---|---|---|
+| 77,84 euro | 9.00 | 14.00 | 1 uur | 19,46 euro per uur |
+| 77,84 euro | 9.00 | 9.00 | 0 | melding: "Nog geen werktijd gemeten" |
+
+Bedragen worden pas op het scherm afgerond op 2 cijfers na de komma.
