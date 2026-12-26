@@ -1,7 +1,22 @@
 // Het scherm: de straten tonen en de knoppen laten werken.
 // Tekst van de gebruiker komt altijd via textContent op het scherm.
 import { voegStraatToe, wijzigStraat, verwijderStraat, totaalHuizen } from "./straten.js";
-import { bewaarStraten, haalStratenOp } from "./opslag.js";
+import {
+  bewaarStraten,
+  haalStratenOp,
+  bewaarRonde,
+  haalRondeOp,
+  verwijderRonde
+} from "./opslag.js";
+import {
+  startRonde,
+  pauzeerRonde,
+  hervatRonde,
+  stopRonde,
+  isGepauzeerd,
+  werktijdTotNu,
+  toonTijd
+} from "./ronde.js";
 
 const overzicht = document.getElementById("overzicht");
 const lijstMijnRonde = document.getElementById("lijst-mijn-ronde");
@@ -14,8 +29,22 @@ const veldNaam = document.getElementById("veld-naam");
 const veldGemeente = document.getElementById("veld-gemeente");
 const veldHuizen = document.getElementById("veld-huizen");
 const knopAnnuleer = document.getElementById("knop-annuleer");
+const schermen = document.querySelectorAll(".scherm");
+const startMelding = document.getElementById("start-melding");
+const knopStart = document.getElementById("knop-start");
+const tellerTijd = document.getElementById("teller-tijd");
+const knopPauze = document.getElementById("knop-pauze");
+const knopFinish = document.getElementById("knop-finish");
+const resultaatWerktijd = document.getElementById("resultaat-werktijd");
+const knopNieuweRonde = document.getElementById("knop-nieuwe-ronde");
 
 let straten = haalStratenOp();
+
+// null = geen ronde bezig. Zie ronde.js voor de vorm van een ronde.
+let ronde = haalRondeOp();
+
+// De interval ververst alleen het scherm, hij telt zelf geen tijd op
+let tellerInterval = null;
 
 // null = een nieuwe straat toevoegen, een getal = die straat wijzigen
 let teWijzigenId = null;
@@ -113,6 +142,7 @@ function toonAlles() {
 function vervangStraten(nieuweStraten) {
   straten = nieuweStraten;
   bewaarStraten(straten);
+  startMelding.textContent = "";
   toonAlles();
 }
 
@@ -178,4 +208,71 @@ formulier.addEventListener("submit", (gebeurtenis) => {
 knopStraatToevoegen.addEventListener("click", () => openFormulier(null));
 knopAnnuleer.addEventListener("click", sluitFormulier);
 
+// Toont alleen het scherm met dit id
+function toonScherm(id) {
+  for (const scherm of schermen) {
+    scherm.hidden = scherm.id !== id;
+  }
+}
+
+function toonTeller() {
+  tellerTijd.textContent = toonTijd(werktijdTotNu(ronde, Date.now()));
+}
+
+// Kiest het scherm uit de ronde: geen ronde, lopende ronde of gestopte ronde
+function toonRonde() {
+  clearInterval(tellerInterval);
+  tellerInterval = null;
+
+  if (ronde === null) {
+    toonScherm("voorbereiden");
+    return;
+  }
+  if (ronde.finish === null) {
+    knopPauze.textContent = isGepauzeerd(ronde) ? "Verder" : "Pauze";
+    toonTeller();
+    tellerInterval = setInterval(toonTeller, 1000);
+    toonScherm("onderweg");
+    return;
+  }
+  resultaatWerktijd.textContent = toonTijd(werktijdTotNu(ronde, ronde.finish));
+  toonScherm("resultaat");
+}
+
+// Nieuwe ronde bewaren (of wissen bij null) en opnieuw tonen
+function vervangRonde(nieuweRonde) {
+  ronde = nieuweRonde;
+  if (ronde === null) {
+    verwijderRonde();
+  } else {
+    bewaarRonde(ronde);
+  }
+  toonRonde();
+}
+
+knopStart.addEventListener("click", () => {
+  const resultaat = startRonde(straten, Date.now());
+  if (resultaat.fout !== null) {
+    startMelding.textContent = resultaat.fout;
+    return;
+  }
+  startMelding.textContent = "";
+  sluitFormulier();
+  vervangRonde(resultaat.ronde);
+});
+
+knopPauze.addEventListener("click", () => {
+  const nu = Date.now();
+  vervangRonde(isGepauzeerd(ronde) ? hervatRonde(ronde, nu) : pauzeerRonde(ronde, nu));
+});
+
+knopFinish.addEventListener("click", () => {
+  if (confirm("Ronde stoppen?")) {
+    vervangRonde(stopRonde(ronde, Date.now()));
+  }
+});
+
+knopNieuweRonde.addEventListener("click", () => vervangRonde(null));
+
 toonAlles();
+toonRonde();

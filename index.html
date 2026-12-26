@@ -56,15 +56,16 @@
         </label>
       </div>
 
-      <button type="button" class="knop knop-hoofd">Start</button>
+      <p class="foutmelding" id="start-melding" role="alert"></p>
+      <button type="button" class="knop knop-hoofd" id="knop-start">Start</button>
     </section>
 
     <!-- Scherm 2: onderweg tijdens de ronde -->
-    <section class="scherm" id="onderweg">
+    <section class="scherm" id="onderweg" hidden>
       <h2>Onderweg</h2>
 
       <div class="teller">
-        <p class="teller-tijd">00:00:00</p>
+        <p class="teller-tijd" id="teller-tijd">00:00:00</p>
         <p class="teller-percentage">0 %</p>
       </div>
 
@@ -73,14 +74,14 @@
       <ul class="straten" id="lijst-onderweg"></ul>
 
       <div class="knoppen-rij">
-        <!-- De tekst wordt later met JavaScript "Verder" -->
-        <button type="button" class="knop">Pauze</button>
-        <button type="button" class="knop knop-hoofd">Finish</button>
+        <!-- app.js zet de tekst op "Verder" tijdens een pauze -->
+        <button type="button" class="knop" id="knop-pauze">Pauze</button>
+        <button type="button" class="knop knop-hoofd" id="knop-finish">Finish</button>
       </div>
     </section>
 
     <!-- Scherm 3: het resultaat na de ronde -->
-    <section class="scherm" id="resultaat">
+    <section class="scherm" id="resultaat" hidden>
       <h2>Resultaat</h2>
 
       <label class="veld">
@@ -99,7 +100,7 @@
         </div>
         <div class="rij">
           <dt>Werktijd</dt>
-          <dd>–</dd>
+          <dd id="resultaat-werktijd">–</dd>
         </div>
         <div class="rij">
           <dt>Benzinekost</dt>
@@ -114,6 +115,8 @@
           <dd>–</dd>
         </div>
       </dl>
+
+      <button type="button" class="knop knop-hoofd" id="knop-nieuwe-ronde">Nieuwe ronde</button>
     </section>
 
   </main>

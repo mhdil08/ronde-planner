@@ -56,6 +56,51 @@ Bedragen worden pas op het scherm afgerond op 2 cijfers na de komma.
 
 
 
+## Werktijd meten
+
+De app bewaart alleen tijdstippen: de start, het begin en het einde van
+elke pauze en de finish. Ze telt geen seconden op. De werktijd wordt telkens
+opnieuw berekend met regel 4:
+
+werktijd = (finish, of nu als de ronde nog loopt) - start - alle pauzes
+
+Een pauze die nog loopt, telt mee als pauze tot nu.
+
+| Situatie | Resultaat |
+|---|---|
+| Start zonder straten | melding: "Voeg eerst een straat toe", geen ronde |
+| Start 9.00, nu 10.30, geen pauze | 01:30:00 |
+| Start 9.00, pauze 10.00 tot 10.30, nu 11.00 | 01:30:00 |
+| Start 9.00, pauze sinds 10.00, nu 10.45 | 01:00:00, de teller staat stil |
+| Start 9.00, pauze 12.00 tot 13.00, finish 14.00 | 04:00:00 |
+| Start 9.00, pauze sinds 13.00, finish 14.00 | 04:00:00, die pauze telt niet als werktijd |
+| Start 9.00, nu 8.55 (klok van het toestel verzet) | 00:00:00, een negatieve tijd bestaat niet |
+
+De tijd verschijnt als uu:mm:ss. Uren zijn kommagetallen, dus de app rondt
+eerst af op hele milliseconden en pas dan naar beneden op hele seconden.
+Zo wordt 115 seconden 00:01:55 en niet 00:01:54.
+
+### Knoppen en schermen
+
+Er is altijd maar één scherm zichtbaar.
+
+- Start: begint de ronde en gaat naar Onderweg.
+- Pauze: begint een pauze. Tijdens een pauze heet de knop "Verder".
+- Finish: vraagt eerst "Ronde stoppen?". Na ja gaat de app naar Resultaat
+  en staat de werktijd daar.
+- Nieuwe ronde (in Resultaat): wist de ronde en gaat terug naar Mijn ronde.
+  De straten blijven bewaard.
+
+Na het herladen van de pagina:
+
+| Bewaarde ronde | Scherm |
+|---|---|
+| geen | Mijn ronde |
+| loopt nog (ook tijdens een pauze) | Onderweg, de teller loopt gewoon verder |
+| gestopt | Resultaat |
+
+
+
 ## Straten
 
 Een straat heeft een naam, een gemeente en een aantal huizen.

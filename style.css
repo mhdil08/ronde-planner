@@ -44,6 +44,11 @@ main {
   gap: 16px;
 }
 
+/* Er is altijd maar één scherm zichtbaar */
+.scherm[hidden] {
+  display: none;
+}
+
 h1,
 h2 {
   margin: 0;
