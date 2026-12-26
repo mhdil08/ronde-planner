@@ -101,6 +101,42 @@ Na het herladen van de pagina:
 
 
 
+## Straten aanvinken
+
+In Onderweg vinkt de gebruiker een straat aan als ze klaar is. De ronde
+onthoudt de id's van de straten die klaar zijn. Het percentage volgt uit
+regel 1:
+
+gedane huizen = som van de huizen van de aangevinkte straten
+
+Na elk vinkje past het percentage in Onderweg zich aan. In Resultaat staan
+het percentage en de gemiste straten: elke straat die niet aangevinkt is,
+op een eigen regel met naam, gemeente en aantal huizen, bv.
+"Molenweg, Voorbeeldgemeente: 200 huizen" of "1 huis" bij één huis.
+
+Voorbeelden met de vier voorbeeldstraten (samen 600 huizen):
+
+| Aangevinkt | Gedane huizen | Percentage | Gemiste straten |
+|---|---|---|---|
+| niets | 0 | 0 % | Kerkstraat, Molenweg, Lindelaan, Parkstraat |
+| Kerkstraat, Molenweg | 320 | 53 % | Lindelaan, Parkstraat |
+| Kerkstraat, Lindelaan, Parkstraat | 400 | 66 % | Molenweg |
+| alle vier | 600 | 100 % | Geen |
+
+Verder:
+
+- Dezelfde straat twee keer aanvinken telt maar één keer.
+- Aanvinken en uitvinken mag ook tijdens een pauze.
+- Na de finish veranderen de vinkjes niet meer.
+- De vinkjes blijven bewaard na het herladen van de pagina.
+- Na "Nieuwe ronde" zijn alle vinkjes weer leeg.
+- Een bewaarde ronde van voor de vinkjes heeft nog geen lijst met
+  aangevinkte straten. Dat geeft geen fout: dan is nog niets aangevinkt.
+- De lijst wordt niet opnieuw getekend bij elk vinkje. Zo blijft wie met
+  het toetsenbord werkt op dezelfde plaats.
+
+
+
 ## Straten
 
 Een straat heeft een naam, een gemeente en een aantal huizen.

@@ -8,8 +8,15 @@ import {
   isGepauzeerd,
   werktijdTotNu,
   toonTijd,
+  isKlaar,
+  vinkAan,
+  vinkUit,
+  gedaneHuizen,
+  gemisteStraten,
   FOUT_GEEN_STRATEN
 } from "./ronde.js";
+import { voorbeeldStraten, totaalHuizen } from "./straten.js";
+import { berekenPercentage } from "./berekeningen.js";
 
 // Een tijdstip op een vaste dag, bv. tijd("09:00")
 function tijd(uur) {
@@ -26,7 +33,12 @@ function rondeVanNegenUur() {
 test("starten met straten geeft een lopende ronde", () => {
   const resultaat = startRonde(straten, tijd("09:00"));
   assert.strictEqual(resultaat.fout, null);
-  assert.deepStrictEqual(resultaat.ronde, { start: tijd("09:00"), pauzes: [], finish: null });
+  assert.deepStrictEqual(resultaat.ronde, {
+    start: tijd("09:00"),
+    pauzes: [],
+    finish: null,
+    klaar: []
+  });
 });
 
 test("starten zonder straten kan niet", () => {
@@ -133,4 +145,116 @@ test("na herladen loopt de ronde verder", () => {
   assert.strictEqual(isGepauzeerd(herladen), true);
   const verder = hervatRonde(herladen, tijd("10:30"));
   assert.strictEqual(toonTijd(werktijdTotNu(verder, tijd("11:00"))), "01:30:00");
+});
+
+
+// Straten aanvinken, met de vier voorbeeldstraten:
+// 1 Kerkstraat 120, 2 Molenweg 200, 3 Lindelaan 220, 4 Parkstraat 60 huizen
+const vier = voorbeeldStraten();
+
+// Een gestarte ronde met deze straten al aangevinkt
+function rondeMetKlaar(...ids) {
+  return ids.reduce((ronde, id) => vinkAan(ronde, id), rondeVanNegenUur());
+}
+
+// Het percentage zoals het scherm het berekent
+function percentage(ronde) {
+  return berekenPercentage(gedaneHuizen(ronde, vier), totaalHuizen(vier));
+}
+
+// De namen van de gemiste straten
+function gemisteNamen(ronde) {
+  return gemisteStraten(ronde, vier).map((straat) => straat.naam);
+}
+
+test("aanvinken zet een straat op klaar", () => {
+  const ronde = rondeMetKlaar(2);
+  assert.strictEqual(isKlaar(ronde, 2), true);
+  assert.strictEqual(isKlaar(ronde, 1), false);
+});
+
+test("uitvinken haalt een straat weer weg", () => {
+  const ronde = vinkUit(rondeMetKlaar(1, 2), 1);
+  assert.strictEqual(isKlaar(ronde, 1), false);
+  assert.strictEqual(isKlaar(ronde, 2), true);
+});
+
+test("twee keer aanvinken telt maar één keer", () => {
+  const ronde = rondeMetKlaar(1, 1);
+  assert.deepStrictEqual(ronde.klaar, [1]);
+  assert.strictEqual(gedaneHuizen(ronde, vier), 120);
+});
+
+test("een straat uitvinken die niet klaar is, verandert niets", () => {
+  const ronde = rondeMetKlaar(1);
+  assert.strictEqual(vinkUit(ronde, 3), ronde);
+});
+
+test("aanvinken verandert de oude ronde niet", () => {
+  const ronde = rondeVanNegenUur();
+  vinkAan(ronde, 1);
+  assert.deepStrictEqual(ronde.klaar, []);
+});
+
+test("niets klaar: 0 huizen, 0 % en vier gemiste straten", () => {
+  const ronde = rondeVanNegenUur();
+  assert.strictEqual(gedaneHuizen(ronde, vier), 0);
+  assert.strictEqual(percentage(ronde), 0);
+  assert.deepStrictEqual(gemisteNamen(ronde), ["Kerkstraat", "Molenweg", "Lindelaan", "Parkstraat"]);
+});
+
+test("Kerkstraat en Molenweg klaar: 320 huizen is 53 %", () => {
+  const ronde = rondeMetKlaar(1, 2);
+  assert.strictEqual(gedaneHuizen(ronde, vier), 320);
+  assert.strictEqual(percentage(ronde), 53);
+  assert.deepStrictEqual(gemisteNamen(ronde), ["Lindelaan", "Parkstraat"]);
+});
+
+test("alles behalve Molenweg klaar: 400 huizen is 66 %", () => {
+  const ronde = rondeMetKlaar(1, 3, 4);
+  assert.strictEqual(gedaneHuizen(ronde, vier), 400);
+  assert.strictEqual(percentage(ronde), 66);
+  assert.deepStrictEqual(gemisteNamen(ronde), ["Molenweg"]);
+});
+
+test("alle straten klaar: 100 % en geen gemiste straten", () => {
+  const ronde = rondeMetKlaar(4, 3, 2, 1);
+  assert.strictEqual(gedaneHuizen(ronde, vier), 600);
+  assert.strictEqual(percentage(ronde), 100);
+  assert.deepStrictEqual(gemisteStraten(ronde, vier), []);
+});
+
+test("aanvinken tijdens een pauze mag", () => {
+  const ronde = vinkAan(pauzeerRonde(rondeVanNegenUur(), tijd("10:00")), 1);
+  assert.strictEqual(isGepauzeerd(ronde), true);
+  assert.strictEqual(isKlaar(ronde, 1), true);
+  assert.strictEqual(vinkUit(ronde, 1).klaar.length, 0);
+});
+
+test("na de finish verandert een vinkje niets", () => {
+  const ronde = stopRonde(rondeMetKlaar(1), tijd("14:00"));
+  assert.strictEqual(vinkAan(ronde, 2), ronde);
+  assert.strictEqual(vinkUit(ronde, 1), ronde);
+});
+
+test("een oude ronde zonder lijst klaar geeft geen fout", () => {
+  const oud = { start: tijd("09:00"), pauzes: [], finish: null };
+  assert.strictEqual(isKlaar(oud, 1), false);
+  assert.strictEqual(gedaneHuizen(oud, vier), 0);
+  assert.strictEqual(percentage(oud), 0);
+  assert.strictEqual(gemisteStraten(oud, vier).length, 4);
+  assert.deepStrictEqual(vinkAan(oud, 1).klaar, [1]);
+  assert.strictEqual(vinkUit(oud, 1), oud);
+});
+
+test("na herladen staan de vinkjes er nog", () => {
+  const herladen = JSON.parse(JSON.stringify(rondeMetKlaar(1, 2)));
+  assert.strictEqual(isKlaar(herladen, 1), true);
+  assert.strictEqual(gedaneHuizen(herladen, vier), 320);
+});
+
+test("een nieuwe ronde begint zonder vinkjes", () => {
+  const ronde = startRonde(vier, tijd("15:00")).ronde;
+  assert.deepStrictEqual(ronde.klaar, []);
+  assert.strictEqual(gemisteStraten(ronde, vier).length, 4);
 });

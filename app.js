@@ -1,6 +1,7 @@
 // Het scherm: de straten tonen en de knoppen laten werken.
 // Tekst van de gebruiker komt altijd via textContent op het scherm.
 import { voegStraatToe, wijzigStraat, verwijderStraat, totaalHuizen } from "./straten.js";
+import { berekenPercentage } from "./berekeningen.js";
 import {
   bewaarStraten,
   haalStratenOp,
@@ -15,7 +16,13 @@ import {
   stopRonde,
   isGepauzeerd,
   werktijdTotNu,
-  toonTijd
+  toonTijd,
+  isKlaar,
+  vinkAan,
+  vinkUit,
+  gedaneHuizen,
+  gemisteStraten,
+  FOUT_GEEN_STRATEN
 } from "./ronde.js";
 
 const overzicht = document.getElementById("overzicht");
@@ -33,8 +40,11 @@ const schermen = document.querySelectorAll(".scherm");
 const startMelding = document.getElementById("start-melding");
 const knopStart = document.getElementById("knop-start");
 const tellerTijd = document.getElementById("teller-tijd");
+const tellerPercentage = document.getElementById("teller-percentage");
 const knopPauze = document.getElementById("knop-pauze");
 const knopFinish = document.getElementById("knop-finish");
+const resultaatPercentage = document.getElementById("resultaat-percentage");
+const resultaatGemist = document.getElementById("resultaat-gemist");
 const resultaatWerktijd = document.getElementById("resultaat-werktijd");
 const knopNieuweRonde = document.getElementById("knop-nieuwe-ronde");
 
@@ -109,6 +119,9 @@ function toonLijstMijnRonde() {
   }
 }
 
+// Tekent de lijst met vinkjes. Alleen bij het laden, als de straten
+// veranderen en bij een nieuwe ronde: niet bij elk vinkje, anders verliest
+// wie met het toetsenbord werkt zijn plaats.
 function toonLijstOnderweg() {
   lijstOnderweg.replaceChildren();
   if (straten.length === 0) {
@@ -118,6 +131,8 @@ function toonLijstOnderweg() {
   for (const straat of straten) {
     const vinkje = document.createElement("input");
     vinkje.type = "checkbox";
+    vinkje.checked = ronde !== null && isKlaar(ronde, straat.id);
+    vinkje.addEventListener("change", () => vinkStraat(straat.id, vinkje.checked));
 
     const tikvak = maakElement("label", "tikvak");
     tikvak.append(
@@ -219,6 +234,33 @@ function toonTeller() {
   tellerTijd.textContent = toonTijd(werktijdTotNu(ronde, Date.now()));
 }
 
+// Geeft bv. "53 %". Zonder huizen de melding uit regel 1.
+function tekstPercentage() {
+  const percentage = berekenPercentage(gedaneHuizen(ronde, straten), totaalHuizen(straten));
+  return percentage === null ? FOUT_GEEN_STRATEN : `${percentage} %`;
+}
+
+// Elke gemiste straat op een eigen regel, of "Geen"
+function toonGemisteStraten() {
+  const gemist = gemisteStraten(ronde, straten);
+  if (gemist.length === 0) {
+    resultaatGemist.textContent = "Geen";
+    return;
+  }
+  resultaatGemist.replaceChildren(
+    ...gemist.map((straat) =>
+      maakElement("div", null, `${straat.naam}, ${straat.gemeente}: ${tekstHuizen(straat.huizen)}`)
+    )
+  );
+}
+
+// Bewaart het vinkje en past alleen het percentage aan, de lijst blijft staan
+function vinkStraat(id, klaar) {
+  ronde = klaar ? vinkAan(ronde, id) : vinkUit(ronde, id);
+  bewaarRonde(ronde);
+  tellerPercentage.textContent = tekstPercentage();
+}
+
 // Kiest het scherm uit de ronde: geen ronde, lopende ronde of gestopte ronde
 function toonRonde() {
   clearInterval(tellerInterval);
@@ -230,11 +272,14 @@ function toonRonde() {
   }
   if (ronde.finish === null) {
     knopPauze.textContent = isGepauzeerd(ronde) ? "Verder" : "Pauze";
+    tellerPercentage.textContent = tekstPercentage();
     toonTeller();
     tellerInterval = setInterval(toonTeller, 1000);
     toonScherm("onderweg");
     return;
   }
+  resultaatPercentage.textContent = tekstPercentage();
+  toonGemisteStraten();
   resultaatWerktijd.textContent = toonTijd(werktijdTotNu(ronde, ronde.finish));
   toonScherm("resultaat");
 }
@@ -272,7 +317,11 @@ knopFinish.addEventListener("click", () => {
   }
 });
 
-knopNieuweRonde.addEventListener("click", () => vervangRonde(null));
+// Nieuwe ronde: de ronde wissen en de vinkjes leeg opnieuw tekenen
+knopNieuweRonde.addEventListener("click", () => {
+  vervangRonde(null);
+  toonLijstOnderweg();
+});
 
 toonAlles();
 toonRonde();

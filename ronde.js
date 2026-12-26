@@ -1,9 +1,11 @@
-// Logica voor het meten van de werktijd. Geen scherm en geen opslag hier,
-// zodat Node deze functies kan testen.
-// Een ronde ziet er zo uit: { start, pauzes: [{ begin, einde }], finish }
+// Logica voor de ronde: werktijd meten en straten aanvinken. Geen scherm en
+// geen opslag hier, zodat Node deze functies kan testen.
+// Een ronde ziet er zo uit: { start, pauzes: [{ begin, einde }], finish, klaar }
 // Alle tijdstippen zijn in milliseconden. Een lopende pauze heeft einde null,
-// een lopende ronde heeft finish null.
+// een lopende ronde heeft finish null. klaar is de lijst met de id's van de
+// straten die klaar zijn.
 import { berekenWerktijd } from "./berekeningen.js";
+import { totaalHuizen } from "./straten.js";
 
 export const FOUT_GEEN_STRATEN = "Voeg eerst een straat toe";
 
@@ -13,7 +15,7 @@ export function startRonde(straten, nu) {
   if (straten.length === 0) {
     return { ronde: null, fout: FOUT_GEEN_STRATEN };
   }
-  return { ronde: { start: nu, pauzes: [], finish: null }, fout: null };
+  return { ronde: { start: nu, pauzes: [], finish: null, klaar: [] }, fout: null };
 }
 
 // Loopt er nu een pauze?
@@ -67,6 +69,43 @@ export function toonTijd(uren) {
   const mm = Math.floor(seconden / 60) % 60;
   const ss = seconden % 60;
   return [uu, mm, ss].map((getal) => String(getal).padStart(2, "0")).join(":");
+}
+
+// Is de straat met dit id klaar?
+export function isKlaar(ronde, id) {
+  return klareIds(ronde).includes(id);
+}
+
+// Vinkt een straat aan. Ook tijdens een pauze. Na de finish verandert er
+// niets, en een straat die al klaar is, komt er geen tweede keer bij.
+export function vinkAan(ronde, id) {
+  if (ronde.finish !== null || isKlaar(ronde, id)) {
+    return ronde;
+  }
+  return { ...ronde, klaar: [...klareIds(ronde), id] };
+}
+
+// Vinkt een straat uit. Na de finish verandert er niets.
+export function vinkUit(ronde, id) {
+  if (ronde.finish !== null || !isKlaar(ronde, id)) {
+    return ronde;
+  }
+  return { ...ronde, klaar: klareIds(ronde).filter((klaarId) => klaarId !== id) };
+}
+
+// Telt de huizen van de straten die klaar zijn
+export function gedaneHuizen(ronde, straten) {
+  return totaalHuizen(straten.filter((straat) => isKlaar(ronde, straat.id)));
+}
+
+// De straten die niet klaar zijn, in de volgorde van de lijst
+export function gemisteStraten(ronde, straten) {
+  return straten.filter((straat) => !isKlaar(ronde, straat.id));
+}
+
+// Een ronde van voor de vinkjes heeft nog geen lijst klaar: dan is niets klaar
+function klareIds(ronde) {
+  return Array.isArray(ronde.klaar) ? ronde.klaar : [];
 }
 
 // Geeft de lijst pauzes terug met de lopende pauze gesloten op nu

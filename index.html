@@ -66,7 +66,7 @@
 
       <div class="teller">
         <p class="teller-tijd" id="teller-tijd">00:00:00</p>
-        <p class="teller-percentage">0 %</p>
+        <p class="teller-percentage" id="teller-percentage">0 %</p>
       </div>
 
       <p class="uitleg">Tik op een straat als ze klaar is.</p>
@@ -92,11 +92,12 @@
       <dl class="resultaten">
         <div class="rij">
           <dt>Percentage gedaan</dt>
-          <dd>–</dd>
+          <dd id="resultaat-percentage">–</dd>
         </div>
         <div class="rij">
           <dt>Gemiste straten</dt>
-          <dd>–</dd>
+          <!-- app.js zet hier elke gemiste straat op een eigen regel -->
+          <dd id="resultaat-gemist">–</dd>
         </div>
         <div class="rij">
           <dt>Werktijd</dt>
