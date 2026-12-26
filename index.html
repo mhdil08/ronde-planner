@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ronde Planner</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+
+    <!-- Scherm 1: de ronde voorbereiden -->
+    <section class="scherm" id="voorbereiden">
+      <h1>Mijn ronde</h1>
+      <p class="overzicht">4 straten · 600 huizen</p>
+
+      <ul class="straten">
+        <li class="straat">
+          <span class="straat-naam">Kerkstraat</span>
+          <span class="straat-huizen">120 huizen</span>
+          <button type="button" class="knop knop-klein">Wijzig</button>
+        </li>
+        <li class="straat">
+          <span class="straat-naam">Molenweg</span>
+          <span class="straat-huizen">200 huizen</span>
+          <button type="button" class="knop knop-klein">Wijzig</button>
+        </li>
+        <li class="straat">
+          <span class="straat-naam">Lindelaan</span>
+          <span class="straat-huizen">220 huizen</span>
+          <button type="button" class="knop knop-klein">Wijzig</button>
+        </li>
+        <li class="straat">
+          <span class="straat-naam">Parkstraat</span>
+          <span class="straat-huizen">60 huizen</span>
+          <button type="button" class="knop knop-klein">Wijzig</button>
+        </li>
+      </ul>
+
+      <button type="button" class="knop">Straat toevoegen</button>
+
+      <div class="velden">
+        <label class="veld">
+          <span>Verbruik (liter per 100 km)</span>
+          <input type="number" inputmode="decimal" min="0" step="0.1" id="verbruik">
+        </label>
+        <label class="veld">
+          <span>Prijs per liter (euro)</span>
+          <input type="number" inputmode="decimal" min="0" step="0.01" id="prijs-per-liter">
+        </label>
+        <label class="veld">
+          <span>Verdiend bedrag (euro)</span>
+          <input type="number" inputmode="decimal" min="0" step="0.01" id="verdiend-bedrag">
+        </label>
+      </div>
+
+      <button type="button" class="knop knop-hoofd">Start</button>
+    </section>
+
+    <!-- Scherm 2: onderweg tijdens de ronde -->
+    <section class="scherm" id="onderweg">
+      <h2>Onderweg</h2>
+
+      <div class="teller">
+        <p class="teller-tijd">00:00:00</p>
+        <p class="teller-percentage">0 %</p>
+      </div>
+
+      <p class="uitleg">Tik op een straat als ze klaar is.</p>
+      <ul class="straten">
+        <li>
+          <label class="tikvak">
+            <input type="checkbox">
+            <span class="straat-naam">Kerkstraat</span>
+            <span class="straat-huizen">120</span>
+          </label>
+        </li>
+        <li>
+          <label class="tikvak">
+            <input type="checkbox">
+            <span class="straat-naam">Molenweg</span>
+            <span class="straat-huizen">200</span>
+          </label>
+        </li>
+        <li>
+          <label class="tikvak">
+            <input type="checkbox">
+            <span class="straat-naam">Lindelaan</span>
+            <span class="straat-huizen">220</span>
+          </label>
+        </li>
+        <li>
+          <label class="tikvak">
+            <input type="checkbox">
+            <span class="straat-naam">Parkstraat</span>
+            <span class="straat-huizen">60</span>
+          </label>
+        </li>
+      </ul>
+
+      <div class="knoppen-rij">
+        <!-- De tekst wordt later met JavaScript "Verder" -->
+        <button type="button" class="knop">Pauze</button>
+        <button type="button" class="knop knop-hoofd">Finish</button>
+      </div>
+    </section>
+
+    <!-- Scherm 3: het resultaat na de ronde -->
+    <section class="scherm" id="resultaat">
+      <h2>Resultaat</h2>
+
+      <label class="veld">
+        <span>Gereden kilometers</span>
+        <input type="number" inputmode="decimal" min="0" step="0.1" id="kilometers">
+      </label>
+
+      <dl class="resultaten">
+        <div class="rij">
+          <dt>Percentage gedaan</dt>
+          <dd>–</dd>
+        </div>
+        <div class="rij">
+          <dt>Gemiste straten</dt>
+          <dd>–</dd>
+        </div>
+        <div class="rij">
+          <dt>Werktijd</dt>
+          <dd>–</dd>
+        </div>
+        <div class="rij">
+          <dt>Benzinekost</dt>
+          <dd>–</dd>
+        </div>
+        <div class="rij">
+          <dt>Netto winst</dt>
+          <dd>–</dd>
+        </div>
+        <div class="rij rij-belangrijk">
+          <dt>Per uur</dt>
+          <dd>–</dd>
+        </div>
+      </dl>
+    </section>
+
+  </main>
+</body>
+</html>

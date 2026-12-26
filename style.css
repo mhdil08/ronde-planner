@@ -1,0 +1,271 @@
+/* Kleuren en maten op één plaats */
+:root {
+  --achtergrond: #f2f2f2;
+  --vlak: #ffffff;
+  --tekst: #111111;
+  --tekst-zacht: #444444;
+  --rand: #888888;
+  --hoofdkleur: #0b5d1e;
+  --hoofdkleur-donker: #063d13;
+  --focus: #ffbf00;
+  --hoek: 12px;
+  --tikhoogte: 56px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--achtergrond);
+  color: var(--tekst);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 1.125rem; /* 18px */
+  line-height: 1.4;
+}
+
+/* Smalle kolom: goed op een gsm, leesbaar op een laptop */
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Elk scherm is een eigen kaart, voorlopig onder elkaar */
+.scherm {
+  background: var(--vlak);
+  border-radius: var(--hoek);
+  padding: 20px 16px;
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+h1,
+h2 {
+  margin: 0;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 2rem;
+}
+
+h2 {
+  font-size: 1.6rem;
+}
+
+.overzicht,
+.uitleg {
+  margin: 0;
+  color: var(--tekst-zacht);
+}
+
+.overzicht {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+/* Lijst van straten */
+.straten {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.straat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 12px;
+  border: 2px solid var(--rand);
+  border-radius: var(--hoek);
+}
+
+.straat-naam {
+  flex: 1;
+  font-weight: 600;
+}
+
+.straat-huizen {
+  color: var(--tekst-zacht);
+  white-space: nowrap;
+}
+
+/* Knoppen: groot en over de volle breedte */
+.knop {
+  display: block;
+  width: 100%;
+  min-height: var(--tikhoogte);
+  padding: 12px 16px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--tekst);
+  background: var(--vlak);
+  border: 2px solid var(--tekst);
+  border-radius: var(--hoek);
+  cursor: pointer;
+}
+
+.knop:active {
+  background: var(--achtergrond);
+}
+
+.knop-hoofd {
+  font-size: 1.3rem;
+  color: #ffffff;
+  background: var(--hoofdkleur);
+  border-color: var(--hoofdkleur);
+}
+
+.knop-hoofd:active {
+  background: var(--hoofdkleur-donker);
+}
+
+/* Kleine knop in een rij, maar nog groot genoeg om aan te tikken */
+.knop-klein {
+  width: auto;
+  min-height: 48px;
+  min-width: 88px;
+  padding: 8px 12px;
+  font-size: 1rem;
+}
+
+.knoppen-rij {
+  display: flex;
+  gap: 12px;
+}
+
+.knoppen-rij .knop {
+  flex: 1;
+}
+
+/* Duidelijke focus voor wie met het toetsenbord werkt */
+.knop:focus-visible,
+input:focus-visible,
+.tikvak:focus-within {
+  outline: 4px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Invulvelden */
+.velden {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.veld {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.veld input {
+  min-height: var(--tikhoogte);
+  padding: 8px 12px;
+  font: inherit;
+  font-size: 1.25rem;
+  border: 2px solid var(--rand);
+  border-radius: var(--hoek);
+}
+
+/* Tijd en percentage onderweg: heel groot */
+.teller {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.teller p {
+  margin: 0;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.teller-tijd {
+  font-size: 2.5rem;
+}
+
+.teller-percentage {
+  font-size: 2.5rem;
+  color: var(--hoofdkleur);
+}
+
+/* Straat aantikken: het hele vak is klikbaar */
+.tikvak {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px;
+  border: 2px solid var(--rand);
+  border-radius: var(--hoek);
+  cursor: pointer;
+}
+
+.tikvak input {
+  width: 32px;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--hoofdkleur);
+  flex-shrink: 0;
+}
+
+/* Klare straat valt op, ook buiten in de zon */
+.tikvak:has(input:checked) {
+  background: #e3f3e6;
+  border-color: var(--hoofdkleur);
+}
+
+.tikvak:has(input:checked) .straat-naam {
+  text-decoration: line-through;
+}
+
+/* Resultaten als rijen: label links, waarde rechts */
+.resultaten {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.rij {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #cccccc;
+}
+
+.rij dt {
+  color: var(--tekst-zacht);
+}
+
+.rij dd {
+  margin: 0;
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.rij-belangrijk {
+  border-bottom: none;
+  font-size: 1.4rem;
+}
+
+.rij-belangrijk dt {
+  color: var(--tekst);
+  font-weight: 700;
+}
+
+.rij-belangrijk dd {
+  color: var(--hoofdkleur);
+}
