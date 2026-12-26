@@ -56,6 +56,28 @@ Bedragen worden pas op het scherm afgerond op 2 cijfers na de komma.
 
 
 
+## Straten
+
+Een straat heeft een naam, een gemeente en een aantal huizen.
+
+| Naam | Gemeente | Huizen | Resultaat |
+|---|---|---|---|
+| Kerkstraat | Voorbeeldgemeente | 120 | straat wordt bewaard |
+| leeg of alleen spaties | Voorbeeldgemeente | 120 | melding: "Vul de naam van de straat in" |
+| Kerkstraat | leeg of alleen spaties | 120 | melding: "Vul de gemeente in" |
+| Kerkstraat | Voorbeeldgemeente | 0, -3, 12,5 of leeg | melding: "Vul een geheel aantal huizen van 1 of meer in" |
+
+Spaties vooraan en achteraan de naam en de gemeente tellen niet mee.
+
+Dezelfde straat mag meer dan één keer in dezelfde gemeente staan.
+
+Bij het eerste gebruik toont de app vier voorbeeldstraten in
+Voorbeeldgemeente: Kerkstraat 120, Molenweg 200, Lindelaan 220 en
+Parkstraat 60 huizen. Samen zijn dat 600 huizen. Verwijdert de gebruiker
+alle straten, dan blijft de lijst leeg.
+
+
+
 ## Features
 
 ### Zeker

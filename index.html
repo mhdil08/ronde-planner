@@ -12,32 +12,34 @@
     <!-- Scherm 1: de ronde voorbereiden -->
     <section class="scherm" id="voorbereiden">
       <h1>Mijn ronde</h1>
-      <p class="overzicht">4 straten · 600 huizen</p>
+      <p class="overzicht" id="overzicht"></p>
 
-      <ul class="straten">
-        <li class="straat">
-          <span class="straat-naam">Kerkstraat</span>
-          <span class="straat-huizen">120 huizen</span>
-          <button type="button" class="knop knop-klein">Wijzig</button>
-        </li>
-        <li class="straat">
-          <span class="straat-naam">Molenweg</span>
-          <span class="straat-huizen">200 huizen</span>
-          <button type="button" class="knop knop-klein">Wijzig</button>
-        </li>
-        <li class="straat">
-          <span class="straat-naam">Lindelaan</span>
-          <span class="straat-huizen">220 huizen</span>
-          <button type="button" class="knop knop-klein">Wijzig</button>
-        </li>
-        <li class="straat">
-          <span class="straat-naam">Parkstraat</span>
-          <span class="straat-huizen">60 huizen</span>
-          <button type="button" class="knop knop-klein">Wijzig</button>
-        </li>
-      </ul>
+      <!-- app.js vult deze lijst -->
+      <ul class="straten" id="lijst-mijn-ronde"></ul>
 
-      <button type="button" class="knop">Straat toevoegen</button>
+      <button type="button" class="knop" id="knop-straat-toevoegen">Straat toevoegen</button>
+
+      <!-- Formulier om een straat toe te voegen of te wijzigen -->
+      <form class="formulier" id="straat-formulier" novalidate hidden>
+        <h3 id="formulier-titel">Straat toevoegen</h3>
+        <p class="foutmelding" id="foutmelding" role="alert"></p>
+        <label class="veld">
+          <span>Naam van de straat</span>
+          <input type="text" id="veld-naam" autocomplete="off">
+        </label>
+        <label class="veld">
+          <span>Gemeente</span>
+          <input type="text" id="veld-gemeente" autocomplete="off">
+        </label>
+        <label class="veld">
+          <span>Aantal huizen</span>
+          <input type="number" inputmode="numeric" min="1" step="1" id="veld-huizen">
+        </label>
+        <div class="knoppen-rij">
+          <button type="button" class="knop" id="knop-annuleer">Annuleer</button>
+          <button type="submit" class="knop knop-hoofd">Bewaar</button>
+        </div>
+      </form>
 
       <div class="velden">
         <label class="veld">
@@ -67,36 +69,8 @@
       </div>
 
       <p class="uitleg">Tik op een straat als ze klaar is.</p>
-      <ul class="straten">
-        <li>
-          <label class="tikvak">
-            <input type="checkbox">
-            <span class="straat-naam">Kerkstraat</span>
-            <span class="straat-huizen">120</span>
-          </label>
-        </li>
-        <li>
-          <label class="tikvak">
-            <input type="checkbox">
-            <span class="straat-naam">Molenweg</span>
-            <span class="straat-huizen">200</span>
-          </label>
-        </li>
-        <li>
-          <label class="tikvak">
-            <input type="checkbox">
-            <span class="straat-naam">Lindelaan</span>
-            <span class="straat-huizen">220</span>
-          </label>
-        </li>
-        <li>
-          <label class="tikvak">
-            <input type="checkbox">
-            <span class="straat-naam">Parkstraat</span>
-            <span class="straat-huizen">60</span>
-          </label>
-        </li>
-      </ul>
+      <!-- app.js vult deze lijst -->
+      <ul class="straten" id="lijst-onderweg"></ul>
 
       <div class="knoppen-rij">
         <!-- De tekst wordt later met JavaScript "Verder" -->
@@ -143,5 +117,7 @@
     </section>
 
   </main>
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>

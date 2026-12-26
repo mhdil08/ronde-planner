@@ -8,6 +8,7 @@
   --hoofdkleur: #0b5d1e;
   --hoofdkleur-donker: #063d13;
   --focus: #ffbf00;
+  --fout: #b00020;
   --hoek: 12px;
   --tikhoogte: 56px;
 }
@@ -268,4 +269,72 @@ input:focus-visible,
 
 .rij-belangrijk dd {
   color: var(--hoofdkleur);
+}
+
+/* Info van een straat: naam bovenaan, gemeente eronder */
+.straat-info {
+  flex: 1 1 60%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.straat-gemeente {
+  font-size: 0.95rem;
+  color: var(--tekst-zacht);
+}
+
+.lege-lijst {
+  padding: 12px 0;
+  color: var(--tekst-zacht);
+}
+
+/* Met twee knoppen is een rij te breed voor een gsm:
+   de knoppen "Wijzig" en "Verwijder" komen op een tweede regel */
+.straat {
+  flex-wrap: wrap;
+}
+
+.straat .knop-klein {
+  flex: 1;
+}
+
+/* Knop "Verwijder": rood, zodat ze niet verward wordt met "Wijzig" */
+.knop-verwijder {
+  color: var(--fout);
+  border-color: var(--fout);
+}
+
+/* Formulier om een straat toe te voegen of te wijzigen */
+.formulier {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 2px solid var(--tekst);
+  border-radius: var(--hoek);
+}
+
+.formulier[hidden] {
+  display: none;
+}
+
+.formulier h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+/* Foutmelding: alleen zichtbaar als er tekst in staat */
+.foutmelding {
+  margin: 0;
+  padding: 12px;
+  font-weight: 700;
+  color: var(--fout);
+  background: #fdecea;
+  border: 2px solid var(--fout);
+  border-radius: var(--hoek);
+}
+
+.foutmelding:empty {
+  display: none;
 }
