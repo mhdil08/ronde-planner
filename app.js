@@ -42,12 +42,15 @@ function maakStraatInfo(straat) {
   return info;
 }
 
+// Geeft "1 huis" of bv. "120 huizen"
+function tekstHuizen(aantal) {
+  return `${aantal} ${aantal === 1 ? "huis" : "huizen"}`;
+}
+
 function toonOverzicht() {
   const aantal = straten.length;
   const woordStraten = aantal === 1 ? "straat" : "straten";
-  const totaal = totaalHuizen(straten);
-  const woordHuizen = totaal === 1 ? "huis" : "huizen";
-  overzicht.textContent = `${aantal} ${woordStraten} · ${totaal} ${woordHuizen}`;
+  overzicht.textContent = `${aantal} ${woordStraten} · ${tekstHuizen(totaalHuizen(straten))}`;
 }
 
 function toonLijstMijnRonde() {
@@ -69,7 +72,7 @@ function toonLijstMijnRonde() {
 
     rij.append(
       maakStraatInfo(straat),
-      maakElement("span", "straat-huizen", `${straat.huizen} huizen`),
+      maakElement("span", "straat-huizen", tekstHuizen(straat.huizen)),
       knopWijzig,
       knopVerwijder
     );
