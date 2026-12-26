@@ -52,3 +52,30 @@ per uur = netto winst / werktijd in uren
 | 77,84 euro | 9.00 | 9.00 | 0 | melding: "Nog geen werktijd gemeten" |
 
 Bedragen worden pas op het scherm afgerond op 2 cijfers na de komma.
+
+
+
+## Features
+
+### Zeker
+
+- Straten toevoegen, bekijken, wijzigen en verwijderen, met gemeente en
+  aantal huizen
+- Start, pauze en finish om de werktijd te meten
+- Straten aanvinken als ze klaar zijn
+- Resultaat: percentage, gemiste straten, benzinekost, netto winst, per uur
+- Gegevens blijven bewaard na het herladen van de pagina
+- Verbruik, prijs per liter en kilometers zijn altijd aan te passen
+
+### Misschien
+
+- Straat zoeken: de app toont de gemeente en stelt het aantal huizen voor.
+  De gebruiker kan dat aantal aanpassen.
+- Locatie als optie: kaart met de gereden weg en voorstel van de kilometers.
+  Wie weigert, vult alles zelf in.
+
+### Niet
+
+- Een factuur versturen: daarvoor is een server nodig
+- De beste route berekenen
+- Controleren of een folder echt in de bus zit: dat kan gps niet weten
