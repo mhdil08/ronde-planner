@@ -2,10 +2,11 @@
 
 ## Regel 1: percentage gedaan
 
-percentage = gedane huizen / totaal aantal huizen * 100
+percentage = gedane huizen * 100 / totaal aantal huizen
 
 | Gedaan | Totaal | Resultaat |
 |---|---|---|
+| 174 | 600 | 29 % |
 | 300 | 600 | 50 % |
 | 0 | 600 | 0 % |
 | 600 | 600 | 100 % |
@@ -79,3 +80,4 @@ Bedragen worden pas op het scherm afgerond op 2 cijfers na de komma.
 - Een factuur versturen: daarvoor is een server nodig
 - De beste route berekenen
 - Controleren of een folder echt in de bus zit: dat kan gps niet weten
+

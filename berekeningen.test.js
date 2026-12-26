@@ -21,3 +21,6 @@ test("599 van 600 huizen is 99 %, niet 100 %", () => {
 test("0 van 0 huizen geeft geen percentage", () => {
   assert.strictEqual(berekenPercentage(0, 0), null);
 });
+test("174 van 600 huizen is 29 %", () => {
+  assert.strictEqual(berekenPercentage(174, 600), 29);
+});

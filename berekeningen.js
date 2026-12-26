@@ -3,5 +3,6 @@ export function berekenPercentage(gedaan, totaal) {
   if (totaal === 0) {
     return null;
   }
-  return Math.floor(gedaan / totaal * 100);
+    // Eerst maal 100, dan pas delen: zo blijven de getallen langer geheel
+  return Math.floor(gedaan * 100 / totaal);
 }
