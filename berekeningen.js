@@ -20,3 +20,25 @@ export function berekenBenzinekost(kilometers, verbruik, prijsPerLiter) {
 function isGeldigGetal(waarde) {
   return Number.isFinite(waarde) && waarde >= 0;
 }
+
+
+// Regel 3: hoeveel blijft er over na de benzine?
+export function berekenNettoWinst(verdiendBedrag, benzinekost) {
+  if (!isGeldigGetal(verdiendBedrag) || !isGeldigGetal(benzinekost)) {
+    return null;
+  }
+  return verdiendBedrag - benzinekost;
+}
+
+// Regel 4: hoeveel uur is er echt gewerkt? Tijden zijn in milliseconden.
+export function berekenWerktijd(start, finish, pauze) {
+  return (finish - start - pauze) / 3600000;
+}
+
+// Regel 4: hoeveel is er per uur verdiend?
+export function berekenPerUur(nettoWinst, werktijdInUren) {
+  if (nettoWinst === null || werktijdInUren <= 0) {
+    return null;
+  }
+  return nettoWinst / werktijdInUren;
+}

@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert";
-import { berekenPercentage, berekenBenzinekost } from "./berekeningen.js";
+import {
+  berekenPercentage,
+  berekenBenzinekost,
+  berekenNettoWinst,
+  berekenWerktijd,
+  berekenPerUur
+} from "./berekeningen.js";
 test("300 van 600 huizen is 50 %", () => {
   assert.strictEqual(berekenPercentage(300, 600), 50);
 });
@@ -39,4 +45,31 @@ test("-5 km geeft geen benzinekost", () => {
 
 test("een leeg veld geeft geen benzinekost", () => {
   assert.strictEqual(berekenBenzinekost(NaN, 6, 1.8), null);
+});
+
+test("80 euro min 2,16 euro benzine is 77,84 euro", () => {
+  assert.strictEqual(berekenNettoWinst(80, 2.16).toFixed(2), "77.84");
+});
+
+test("2 euro min 2,16 euro benzine is 0,16 euro verlies", () => {
+  assert.strictEqual(berekenNettoWinst(2, 2.16).toFixed(2), "-0.16");
+});
+
+test("zonder benzinekost is er geen netto winst", () => {
+  assert.strictEqual(berekenNettoWinst(80, null), null);
+});
+
+test("van 9.00 tot 14.00 met 1 uur pauze is 4 uur werk", () => {
+  const start = new Date("2027-01-02T09:00").getTime();
+  const finish = new Date("2027-01-02T14:00").getTime();
+  const pauze = 3600000;
+  assert.strictEqual(berekenWerktijd(start, finish, pauze), 4);
+});
+
+test("77,84 euro in 4 uur is 19,46 euro per uur", () => {
+  assert.strictEqual(berekenPerUur(77.84, 4).toFixed(2), "19.46");
+});
+
+test("0 uur werktijd geeft geen bedrag per uur", () => {
+  assert.strictEqual(berekenPerUur(77.84, 0), null);
 });
