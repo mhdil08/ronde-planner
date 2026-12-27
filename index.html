@@ -25,16 +25,27 @@
         <p class="foutmelding" id="foutmelding" role="alert"></p>
         <label class="veld">
           <span>Naam van de straat</span>
-          <input type="text" id="veld-naam" autocomplete="off">
+          <input type="text" id="veld-naam" autocomplete="off"
+                 role="combobox" aria-autocomplete="list"
+                 aria-expanded="false" aria-controls="suggesties">
         </label>
+        <!-- Suggesties van Digitaal Vlaanderen: app.js vult de lijst.
+             Pijltjes kiezen, Enter neemt over, Escape sluit. -->
+        <div class="suggesties-vak" id="suggesties-vak" hidden>
+          <ul class="suggesties" id="suggesties" role="listbox" aria-label="Suggesties"></ul>
+          <p class="bron" id="bron-suggesties"></p>
+        </div>
         <label class="veld">
           <span>Gemeente</span>
           <input type="text" id="veld-gemeente" autocomplete="off">
         </label>
         <label class="veld">
           <span>Aantal huizen</span>
-          <input type="number" inputmode="numeric" min="1" step="1" id="veld-huizen">
+          <input type="number" inputmode="numeric" min="1" step="1" id="veld-huizen"
+                 aria-describedby="hint-huizen">
         </label>
+        <!-- Voorstel voor het aantal, of de vraag om het zelf in te vullen -->
+        <p class="hint" id="hint-huizen" aria-live="polite"></p>
         <div class="knoppen-rij">
           <button type="button" class="knop" id="knop-annuleer">Annuleer</button>
           <button type="submit" class="knop knop-hoofd">Bewaar</button>

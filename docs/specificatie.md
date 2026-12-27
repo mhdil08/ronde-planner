@@ -196,6 +196,55 @@ alle straten, dan blijft de lijst leeg.
 
 
 
+## Straat zoeken
+
+Bron: Digitaal Vlaanderen. Twee gratis diensten, zonder API key:
+
+- Suggestion geeft suggesties, bv. `{"SuggestionResult":["Voorbeeldstraat, Voorbeeldgemeente"]}`
+- totaal-aantal geeft het aantal adressen in een straat, bv. `{"aantal":117}`
+
+Terwijl de gebruiker de naam van de straat typt, toont de app maximaal
+5 suggesties onder het veld, met "Bron: Digitaal Vlaanderen" eronder.
+
+- Zoeken begint pas vanaf 3 letters (spaties tellen niet mee) en 300 ms
+  na de laatste toets.
+- Een oud antwoord dat later binnenkomt, overschrijft een nieuwer antwoord
+  niet.
+- Alleen suggesties met een straat en een gemeente tellen:
+
+| Suggestie van de dienst | Getoond? |
+|---|---|
+| Voorbeeldstraat, Voorbeeldgemeente | ja |
+| Voorbeeldgemeente (alleen een gemeente) | nee |
+| Teststraat 1, 9999 Testgemeente (adres met postcode) | nee |
+
+Kiest de gebruiker een suggestie, met een klik of met de pijltjes en Enter:
+
+1. Straat en gemeente worden ingevuld.
+2. "Aantal huizen" wordt leeg gemaakt, zodat bij het wijzigen het aantal
+   van de oude straat niet blijft staan.
+3. De app vraagt het aantal adressen op en zet het als voorstel in het veld.
+
+| Antwoord van totaal-aantal | Resultaat |
+|---|---|
+| 117 | veld: 117, uitleg: "Voorstel van Digitaal Vlaanderen: 117 adressen. Busnummers tellen mee, dus pas het aan als het niet klopt." |
+| 0 | veld blijft leeg, uitleg: "Geen aantal gevonden. Vul het aantal huizen zelf in." |
+| geen internet of een fout | veld blijft leeg, uitleg: "Geen aantal gevonden. Vul het aantal huizen zelf in." |
+
+- Het aantal is een voorstel: de gebruiker kan het altijd aanpassen.
+- Typt de gebruiker zelf een aantal na het kiezen van een suggestie, dan
+  overschrijft het voorstel dat getal nooit.
+- Geen internet of een fout bij de suggesties: er verschijnt gewoon geen
+  lijst, zonder melding. De gebruiker typt zelf verder.
+- Geeft de dienst een deelgemeente in plaats van de gemeente, dan vindt
+  totaal-aantal misschien 0 adressen. Dan vult de gebruiker het aantal zelf in.
+- Toetsenbord: pijl omlaag en omhoog lopen door de suggesties, Enter neemt
+  de actieve suggestie over (en bewaart het formulier dan niet), Escape
+  sluit de lijst.
+- Tekst van de dienst komt altijd met textContent op het scherm.
+
+
+
 ## Features
 
 ### Zeker
@@ -207,11 +256,11 @@ alle straten, dan blijft de lijst leeg.
 - Resultaat: percentage, gemiste straten, benzinekost, netto winst, per uur
 - Gegevens blijven bewaard na het herladen van de pagina
 - Verbruik, prijs per liter en kilometers zijn altijd aan te passen
+- Straat zoeken: de app toont de gemeente en stelt het aantal huizen voor.
+  De gebruiker kan dat aantal aanpassen.
 
 ### Misschien
 
-- Straat zoeken: de app toont de gemeente en stelt het aantal huizen voor.
-  De gebruiker kan dat aantal aanpassen.
 - Locatie als optie: kaart met de gereden weg en voorstel van de kilometers.
   Wie weigert, vult alles zelf in.
 

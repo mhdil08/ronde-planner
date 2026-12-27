@@ -14,3 +14,16 @@ Voor zelfstandige bezorgers van reclamefolders en pakjes.
 
 Ik werk zelf als bezorger en doe een ronde van ongeveer 600 huizen.
 Met deze app wil ik mijn ronde beter plannen en geen straten vergeten.
+
+## Bronnen
+
+Bron: Digitaal Vlaanderen. Bij "Straat toevoegen" stelt de app straten en
+het aantal huizen voor met twee gratis diensten, zonder API key:
+
+- Suggesties voor straat en gemeente:
+  https://geo.api.vlaanderen.be/geolocation/v4/Suggestion
+- Aantal adressen in een straat (busnummers tellen mee):
+  https://api.basisregisters.vlaanderen.be/v2/adressen/totaal-aantal
+
+Het aantal is alleen een voorstel. Zonder internet werkt de app gewoon
+verder en vul je het aantal huizen zelf in.
