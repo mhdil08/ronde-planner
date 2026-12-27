@@ -41,21 +41,6 @@
         </div>
       </form>
 
-      <div class="velden">
-        <label class="veld">
-          <span>Verbruik (liter per 100 km)</span>
-          <input type="number" inputmode="decimal" min="0" step="0.1" id="verbruik">
-        </label>
-        <label class="veld">
-          <span>Prijs per liter (euro)</span>
-          <input type="number" inputmode="decimal" min="0" step="0.01" id="prijs-per-liter">
-        </label>
-        <label class="veld">
-          <span>Verdiend bedrag (euro)</span>
-          <input type="number" inputmode="decimal" min="0" step="0.01" id="verdiend-bedrag">
-        </label>
-      </div>
-
       <p class="foutmelding" id="start-melding" role="alert"></p>
       <button type="button" class="knop knop-hoofd" id="knop-start">Start</button>
     </section>
@@ -84,10 +69,30 @@
     <section class="scherm" id="resultaat" hidden>
       <h2>Resultaat</h2>
 
-      <label class="veld">
-        <span>Gereden kilometers</span>
-        <input type="number" inputmode="decimal" min="0" step="0.1" id="kilometers">
-      </label>
+      <!-- app.js rekent opnieuw bij elke toets. Onder elk veld een melding
+           bij een negatief getal, een lege melding is onzichtbaar. -->
+      <div class="velden">
+        <label class="veld">
+          <span>Gereden kilometers</span>
+          <input type="number" inputmode="decimal" min="0" step="0.1" id="kilometers">
+        </label>
+        <p class="foutmelding" id="melding-kilometers" role="alert"></p>
+        <label class="veld">
+          <span>Verbruik (liter per 100 km)</span>
+          <input type="number" inputmode="decimal" min="0" step="0.1" id="verbruik">
+        </label>
+        <p class="foutmelding" id="melding-verbruik" role="alert"></p>
+        <label class="veld">
+          <span>Prijs per liter (euro)</span>
+          <input type="number" inputmode="decimal" min="0" step="0.01" id="prijs-per-liter">
+        </label>
+        <p class="foutmelding" id="melding-prijs-per-liter" role="alert"></p>
+        <label class="veld">
+          <span>Verdiend bedrag (euro)</span>
+          <input type="number" inputmode="decimal" min="0" step="0.01" id="verdiend-bedrag">
+        </label>
+        <p class="foutmelding" id="melding-verdiend-bedrag" role="alert"></p>
+      </div>
 
       <dl class="resultaten">
         <div class="rij">
@@ -105,15 +110,15 @@
         </div>
         <div class="rij">
           <dt>Benzinekost</dt>
-          <dd>–</dd>
+          <dd id="resultaat-benzinekost">–</dd>
         </div>
         <div class="rij">
           <dt>Netto winst</dt>
-          <dd>–</dd>
+          <dd id="resultaat-netto-winst">–</dd>
         </div>
         <div class="rij rij-belangrijk">
           <dt>Per uur</dt>
-          <dd>–</dd>
+          <dd id="resultaat-per-uur">–</dd>
         </div>
       </dl>
 

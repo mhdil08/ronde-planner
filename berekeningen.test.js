@@ -5,7 +5,8 @@ import {
   berekenBenzinekost,
   berekenNettoWinst,
   berekenWerktijd,
-  berekenPerUur
+  berekenPerUur,
+  toonBedrag
 } from "./berekeningen.js";
 test("300 van 600 huizen is 50 %", () => {
   assert.strictEqual(berekenPercentage(300, 600), 50);
@@ -72,4 +73,32 @@ test("77,84 euro in 4 uur is 19,46 euro per uur", () => {
 
 test("0 uur werktijd geeft geen bedrag per uur", () => {
   assert.strictEqual(berekenPerUur(77.84, 0), null);
+});
+
+test("77,84 euro winst wordt € 77,84", () => {
+  assert.strictEqual(toonBedrag(berekenNettoWinst(80, 2.16)), "€ 77,84");
+});
+
+test("0,16 euro verlies wordt € -0,16", () => {
+  assert.strictEqual(toonBedrag(berekenNettoWinst(2, 2.16)), "€ -0,16");
+});
+
+test("benzinekost van 20 km wordt € 2,16", () => {
+  assert.strictEqual(toonBedrag(berekenBenzinekost(20, 6, 1.8)), "€ 2,16");
+});
+
+test("19,46 euro per uur wordt € 19,46", () => {
+  assert.strictEqual(toonBedrag(berekenPerUur(77.84, 4)), "€ 19,46");
+});
+
+test("0 euro wordt € 0,00", () => {
+  assert.strictEqual(toonBedrag(0), "€ 0,00");
+});
+
+test("een heel klein verlies wordt € 0,00, niet € -0,00", () => {
+  assert.strictEqual(toonBedrag(-0.001), "€ 0,00");
+});
+
+test("een rond bedrag krijgt twee nullen: € 80,00", () => {
+  assert.strictEqual(toonBedrag(80), "€ 80,00");
 });

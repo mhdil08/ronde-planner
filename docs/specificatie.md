@@ -31,7 +31,7 @@ benzinekost = kilometers / 100 * verbruik * prijs per liter
 | 20 | 6 | 1,80 euro | 2,16 euro |
 | 0 | 6 | 1,80 euro | 0,00 euro |
 | -5 | 6 | 1,80 euro | melding: "Vul een getal van 0 of meer in" |
-| leeg | 6 | 1,80 euro | melding: "Vul een getal van 0 of meer in" |
+| leeg | 6 | 1,80 euro | – (nog niet ingevuld, geen melding) |
 
 ## Regel 3: netto winst
 
@@ -53,6 +53,13 @@ per uur = netto winst / werktijd in uren
 | 77,84 euro | 9.00 | 9.00 | 0 | melding: "Nog geen werktijd gemeten" |
 
 Bedragen worden pas op het scherm afgerond op 2 cijfers na de komma.
+
+| Bedrag | Op het scherm |
+|---|---|
+| 77,84 | € 77,84 |
+| 80 | € 80,00 |
+| -0,16 (verlies) | € -0,16 |
+| -0,001 (afgerond 0) | € 0,00, niet € -0,00 |
 
 
 
@@ -134,6 +141,36 @@ Verder:
   aangevinkte straten. Dat geeft geen fout: dan is nog niets aangevinkt.
 - De lijst wordt niet opnieuw getekend bij elk vinkje. Zo blijft wie met
   het toetsenbord werkt op dezelfde plaats.
+
+
+
+## Kosten en verdienste
+
+In Resultaat vult de gebruiker vier velden in: gereden kilometers, verbruik
+(liter per 100 km), prijs per liter en verdiend bedrag. Bij elke toets
+rekent de app opnieuw met regels 2, 3 en 4 en toont ze benzinekost, netto
+winst en per uur.
+
+Voorbeelden met een werktijd van 4 uur:
+
+| Km | Verbruik | Prijs per liter | Verdiend | Benzinekost | Netto winst | Per uur |
+|---|---|---|---|---|---|---|
+| 20 | 6 | 1,80 | 80 | € 2,16 | € 77,84 | € 19,46 |
+| 20 | 6 | 1,80 | 2 | € 2,16 | € -0,16 | € -0,04 |
+| leeg | 6 | 1,80 | 80 | – | – | – |
+| 20 | 6 | 1,80 | leeg | € 2,16 | – | – |
+| -5 | 6 | 1,80 | 80 | – | – | – |
+
+- Een veld dat nog leeg is, geeft "–" en geen melding.
+- Een negatief getal geeft "Vul een getal van 0 of meer in" onder dat veld.
+  Wat ervan afhangt, toont "–".
+- Is de werktijd 0, dan toont per uur "Nog geen werktijd gemeten", ook als
+  nog niet alle velden ingevuld zijn.
+- Per uur verschijnt als bedrag, bv. "€ 19,46", zonder "per uur" erachter:
+  dat staat al in het label.
+- De vier waarden blijven bewaard na het herladen van de pagina.
+- Na "Nieuwe ronde" zijn alleen de kilometers leeg. Verbruik, prijs per
+  liter en verdiend bedrag blijven staan.
 
 
 

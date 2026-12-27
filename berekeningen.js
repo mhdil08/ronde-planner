@@ -42,3 +42,13 @@ export function berekenPerUur(nettoWinst, werktijdInUren) {
   }
   return nettoWinst / werktijdInUren;
 }
+
+// Toont een bedrag op het scherm: 2 cijfers na de komma, bv. "€ 77,84" of
+// bij verlies "€ -0,16". Een verlies dat afgerond 0 is, wordt "€ 0,00".
+export function toonBedrag(bedrag) {
+  let tekst = bedrag.toFixed(2);
+  if (tekst === "-0.00") {
+    tekst = "0.00";
+  }
+  return `€ ${tekst.replace(".", ",")}`;
+}

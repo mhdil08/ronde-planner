@@ -1,8 +1,13 @@
-// Straten en de lopende ronde bewaren en ophalen in de browser met localStorage
+// Straten, de lopende ronde en de invoer van Resultaat bewaren en ophalen
+// in de browser met localStorage
 import { voorbeeldStraten } from "./straten.js";
 
 const SLEUTEL = "rondePlanner.straten";
 const SLEUTEL_RONDE = "rondePlanner.ronde";
+const SLEUTEL_INVOER = "rondePlanner.invoer";
+
+// De vier velden van Resultaat
+const INVOER_VELDEN = ["kilometers", "verbruik", "prijsPerLiter", "verdiendBedrag"];
 
 export function bewaarStraten(straten) {
   localStorage.setItem(SLEUTEL, JSON.stringify(straten));
@@ -55,4 +60,26 @@ export function haalRondeOp() {
 
 export function verwijderRonde() {
   localStorage.removeItem(SLEUTEL_RONDE);
+}
+
+// Bewaart de tekst van de vier velden zoals hij is, zodat een leeg veld
+// na herladen leeg blijft. Bv. { kilometers: "20", verbruik: "6", ... }
+export function bewaarInvoer(invoer) {
+  localStorage.setItem(SLEUTEL_INVOER, JSON.stringify(invoer));
+}
+
+// Geeft de tekst van de vier velden. Wat ontbreekt of kapot is, wordt "".
+export function haalInvoerOp() {
+  let bewaard = null;
+  try {
+    bewaard = JSON.parse(localStorage.getItem(SLEUTEL_INVOER));
+  } catch {
+    // Kapotte gegevens: hieronder lege velden
+  }
+  const invoer = {};
+  for (const naam of INVOER_VELDEN) {
+    const waarde = bewaard?.[naam];
+    invoer[naam] = typeof waarde === "string" ? waarde : "";
+  }
+  return invoer;
 }
