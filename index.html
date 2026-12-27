@@ -54,6 +54,7 @@
 
       <p class="foutmelding" id="start-melding" role="alert"></p>
       <button type="button" class="knop knop-hoofd" id="knop-start">Start</button>
+      <button type="button" class="knop" id="knop-geschiedenis">Geschiedenis</button>
     </section>
 
     <!-- Scherm 2: onderweg tijdens de ronde -->
@@ -134,6 +135,17 @@
       </dl>
 
       <button type="button" class="knop knop-hoofd" id="knop-nieuwe-ronde">Nieuwe ronde</button>
+    </section>
+
+    <!-- Scherm 4: de bewaarde rondes, nieuwste eerst -->
+    <section class="scherm" id="geschiedenis" hidden>
+      <h2>Geschiedenis</h2>
+      <p class="tempo" id="tempo"></p>
+
+      <!-- app.js vult deze lijst -->
+      <ul class="rondes" id="lijst-geschiedenis"></ul>
+
+      <button type="button" class="knop" id="knop-terug">Terug</button>
     </section>
 
   </main>

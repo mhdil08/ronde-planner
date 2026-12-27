@@ -1,10 +1,12 @@
-// Straten, de lopende ronde en de invoer van Resultaat bewaren en ophalen
-// in de browser met localStorage
+// Straten, de lopende ronde, de invoer van Resultaat en de geschiedenis
+// bewaren en ophalen in de browser met localStorage
 import { voorbeeldStraten } from "./straten.js";
+import { voorbeeldGeschiedenis } from "./geschiedenis.js";
 
 const SLEUTEL = "rondePlanner.straten";
 const SLEUTEL_RONDE = "rondePlanner.ronde";
 const SLEUTEL_INVOER = "rondePlanner.invoer";
+const SLEUTEL_GESCHIEDENIS = "rondePlanner.geschiedenis";
 
 // De vier velden van Resultaat
 const INVOER_VELDEN = ["kilometers", "verbruik", "prijsPerLiter", "verdiendBedrag"];
@@ -82,4 +84,26 @@ export function haalInvoerOp() {
     invoer[naam] = typeof waarde === "string" ? waarde : "";
   }
   return invoer;
+}
+
+export function bewaarGeschiedenis(geschiedenis) {
+  localStorage.setItem(SLEUTEL_GESCHIEDENIS, JSON.stringify(geschiedenis));
+}
+
+// Bij het eerste gebruik is er nog niets bewaard: dan de voorbeeldrondes.
+// Heeft de gebruiker alle rondes verwijderd, dan blijft de lijst leeg.
+export function haalGeschiedenisOp() {
+  const tekst = localStorage.getItem(SLEUTEL_GESCHIEDENIS);
+  if (tekst === null) {
+    return voorbeeldGeschiedenis();
+  }
+  try {
+    const geschiedenis = JSON.parse(tekst);
+    if (Array.isArray(geschiedenis)) {
+      return geschiedenis;
+    }
+  } catch {
+    // Kapotte gegevens: hieronder de voorbeeldrondes
+  }
+  return voorbeeldGeschiedenis();
 }

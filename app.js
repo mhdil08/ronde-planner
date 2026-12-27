@@ -15,7 +15,9 @@ import {
   haalRondeOp,
   verwijderRonde,
   bewaarInvoer,
-  haalInvoerOp
+  haalInvoerOp,
+  bewaarGeschiedenis,
+  haalGeschiedenisOp
 } from "./opslag.js";
 import {
   startRonde,
@@ -33,6 +35,15 @@ import {
   FOUT_GEEN_STRATEN
 } from "./ronde.js";
 import { maakZoeker, haalAantalAdressen, BRON } from "./zoeken.js";
+import {
+  maakGeschiedenisRonde,
+  berekenUitkomst,
+  berekenTempo,
+  voegToe,
+  verwijder,
+  nieuwsteEerst,
+  toonDatum
+} from "./geschiedenis.js";
 
 const overzicht = document.getElementById("overzicht");
 const lijstMijnRonde = document.getElementById("lijst-mijn-ronde");
@@ -63,6 +74,10 @@ const resultaatBenzinekost = document.getElementById("resultaat-benzinekost");
 const resultaatNettoWinst = document.getElementById("resultaat-netto-winst");
 const resultaatPerUur = document.getElementById("resultaat-per-uur");
 const knopNieuweRonde = document.getElementById("knop-nieuwe-ronde");
+const knopGeschiedenis = document.getElementById("knop-geschiedenis");
+const knopTerug = document.getElementById("knop-terug");
+const tempo = document.getElementById("tempo");
+const lijstGeschiedenis = document.getElementById("lijst-geschiedenis");
 
 // De vier velden van Resultaat, met dezelfde namen als in de opslag
 const velden = {
@@ -74,8 +89,12 @@ const velden = {
 
 const FOUT_GETAL = "Vul een getal van 0 of meer in";
 const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
+const GEEN_TEMPO = "Nog geen tempo: er is nog geen ronde met werktijd.";
 
 let straten = haalStratenOp();
+
+// De bewaarde rondes. Zie geschiedenis.js voor de vorm.
+let geschiedenis = haalGeschiedenisOp();
 
 // null = geen ronde bezig. Zie ronde.js voor de vorm van een ronde.
 let ronde = haalRondeOp();
@@ -531,13 +550,99 @@ knopFinish.addEventListener("click", () => {
   }
 });
 
-// Nieuwe ronde: de ronde wissen en de vinkjes leeg opnieuw tekenen.
-// Alleen de kilometers worden leeg, de andere velden blijven staan.
+// Nieuwe ronde: de ronde eerst in de geschiedenis bewaren, dan wissen en de
+// vinkjes leeg opnieuw tekenen. Alleen de kilometers worden leeg, de andere
+// velden blijven staan. Zonder gestopte ronde (bv. een dubbele klik) wordt
+// er niets bewaard.
 knopNieuweRonde.addEventListener("click", () => {
+  if (ronde !== null && ronde.finish !== null) {
+    vervangGeschiedenis(voegToe(geschiedenis, maakGeschiedenisRonde(ronde, straten, leesInvoer())));
+  }
   velden.kilometers.value = "";
   bewaarInvoer(leesInvoer());
   vervangRonde(null);
   toonLijstOnderweg();
+});
+
+// --- Geschiedenis ---
+
+// Nieuwe lijst bewaren. Het scherm wordt getekend als het opent.
+function vervangGeschiedenis(nieuweGeschiedenis) {
+  geschiedenis = nieuweGeschiedenis;
+  bewaarGeschiedenis(geschiedenis);
+}
+
+// Een rij met een label links en een waarde rechts, zoals in Resultaat
+function maakRij(label, waarde) {
+  const rij = maakElement("div", "rij");
+  rij.append(maakElement("dt", null, label), maakElement("dd", null, waarde));
+  return rij;
+}
+
+// Eén bewaarde ronde: datum, werktijd, percentage, netto winst en per uur.
+// Die drie laatste worden opnieuw berekend, ze zijn niet bewaard.
+function maakRondeKaart(item) {
+  const uitkomst = berekenUitkomst(item);
+  const datum = toonDatum(item.datum);
+
+  const kop = maakElement("div", "ronde-kop");
+  kop.append(maakElement("span", "ronde-datum", datum));
+  if (item.voorbeeld === true) {
+    kop.append(maakElement("span", "label-voorbeeld", "Voorbeeld"));
+  }
+
+  const gegevens = maakElement("dl", "resultaten");
+  gegevens.append(
+    maakRij("Werktijd", toonTijd(item.werktijd)),
+    maakRij("Percentage gedaan", uitkomst.percentage === null ? "–" : `${uitkomst.percentage} %`),
+    maakRij("Netto winst", tekstBedrag(uitkomst.nettoWinst)),
+    maakRij("Per uur", item.werktijd <= 0 ? FOUT_WERKTIJD : tekstBedrag(uitkomst.perUur))
+  );
+
+  const knopVerwijder = maakElement("button", "knop knop-klein knop-verwijder", "Verwijder");
+  knopVerwijder.type = "button";
+  // Er staan meerdere knoppen "Verwijder": zeg bij welke ronde deze hoort
+  knopVerwijder.setAttribute("aria-label", `Verwijder ronde van ${datum}`);
+  knopVerwijder.addEventListener("click", () => vraagRondeVerwijderen(item));
+
+  const kaart = maakElement("li", "ronde-kaart");
+  kaart.append(kop, gegevens, knopVerwijder);
+  return kaart;
+}
+
+// Tempo bovenaan en de rondes eronder, nieuwste eerst
+function toonGeschiedenis() {
+  const huizenPerUur = berekenTempo(geschiedenis);
+  tempo.textContent = huizenPerUur === null
+    ? GEEN_TEMPO
+    : `Gemiddeld tempo: ${tekstHuizen(huizenPerUur)} per uur`;
+
+  if (geschiedenis.length === 0) {
+    lijstGeschiedenis.replaceChildren(maakElement("li", "lege-lijst", "Nog geen rondes bewaard"));
+    return;
+  }
+  lijstGeschiedenis.replaceChildren(...nieuwsteEerst(geschiedenis).map(maakRondeKaart));
+}
+
+function vraagRondeVerwijderen(item) {
+  if (confirm(`Ronde van ${toonDatum(item.datum)} verwijderen?`)) {
+    vervangGeschiedenis(verwijder(geschiedenis, item.id));
+    toonGeschiedenis();
+    // De knop is weg: de focus naar een vaste plaats op het scherm
+    knopTerug.focus();
+  }
+}
+
+knopGeschiedenis.addEventListener("click", () => {
+  sluitFormulier();
+  toonGeschiedenis();
+  toonScherm("geschiedenis");
+});
+
+// Terug naar Mijn ronde: de geschiedenis opent alleen als er geen ronde is
+knopTerug.addEventListener("click", () => {
+  toonRonde();
+  knopGeschiedenis.focus();
 });
 
 // De bewaarde invoer terugzetten voor er iets getoond wordt

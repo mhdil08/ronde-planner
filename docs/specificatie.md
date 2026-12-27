@@ -95,8 +95,10 @@ Er is altijd maar één scherm zichtbaar.
 - Pauze: begint een pauze. Tijdens een pauze heet de knop "Verder".
 - Finish: vraagt eerst "Ronde stoppen?". Na ja gaat de app naar Resultaat
   en staat de werktijd daar.
-- Nieuwe ronde (in Resultaat): wist de ronde en gaat terug naar Mijn ronde.
-  De straten blijven bewaard.
+- Nieuwe ronde (in Resultaat): bewaart de ronde eerst in de geschiedenis,
+  wist ze dan en gaat terug naar Mijn ronde. De straten blijven bewaard.
+- Geschiedenis (op Mijn ronde): opent het scherm Geschiedenis. Daar gaat
+  "Terug" weer naar Mijn ronde.
 
 Na het herladen van de pagina:
 
@@ -105,6 +107,8 @@ Na het herladen van de pagina:
 | geen | Mijn ronde |
 | loopt nog (ook tijdens een pauze) | Onderweg, de teller loopt gewoon verder |
 | gestopt | Resultaat |
+
+Stond Geschiedenis open, dan toont de app na het herladen Mijn ronde.
 
 
 
@@ -171,6 +175,76 @@ Voorbeelden met een werktijd van 4 uur:
 - De vier waarden blijven bewaard na het herladen van de pagina.
 - Na "Nieuwe ronde" zijn alleen de kilometers leeg. Verbruik, prijs per
   liter en verdiend bedrag blijven staan.
+
+
+
+## Geschiedenis
+
+Klikt de gebruiker in Resultaat op "Nieuwe ronde", dan bewaart de app de
+ronde eerst in de geschiedenis. Ze bewaart alleen de basisgegevens:
+
+- datum: de dag van de start
+- werktijd
+- gedane huizen en totaal huizen
+- de namen van de gemiste straten
+- kilometers, verbruik, prijs per liter en loon (het verdiende bedrag)
+
+Percentage, netto winst en per uur worden niet bewaard. De app berekent ze
+telkens opnieuw met regels 1 tot 4.
+
+Het scherm Geschiedenis toont de rondes, de nieuwste eerst. Per ronde:
+datum, werktijd, percentage, netto winst en per uur, en een knop
+"Verwijder". Verwijderen vraagt eerst "Ronde van 18/12/2026 verwijderen?".
+
+### Gemiddeld tempo
+
+Bovenaan staat het gemiddelde tempo in huizen per uur:
+
+tempo = alle gedane huizen samen / alle werktijd samen
+
+Afronden: naar beneden op een heel getal. De werktijd wordt eerst afgerond
+op hele milliseconden. Anders geeft 110 huizen in 1,1 uur 99,99999999999999
+en dus 99 in plaats van 100.
+
+tempo = Math.floor(huizen * 3600000 / Math.round(uren * 3600000))
+
+| Rondes | Resultaat |
+|---|---|
+| 600 huizen in 4 uur, 400 in 3 uur, 540 in 5 uur | 1540 / 12 = 128,33: "Gemiddeld tempo: 128 huizen per uur" |
+| 110 huizen in 1,1 uur | "Gemiddeld tempo: 100 huizen per uur" |
+| geen rondes | "Nog geen tempo: er is nog geen ronde met werktijd." |
+| rondes met samen 0 werktijd | "Nog geen tempo: er is nog geen ronde met werktijd." |
+
+### Voorbeeldrondes
+
+Bij het eerste gebruik toont de app drie verzonnen rondes met de vier
+voorbeeldstraten (600 huizen). Ze hebben het kenmerk voorbeeld: true en
+het label "Voorbeeld".
+
+| Datum | Werktijd | Gedaan | Gemist | Km | Verbruik | Prijs per liter | Loon | Percentage | Netto winst | Per uur |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 22/12/2026 | 05:00:00 | 540 | Parkstraat | 25 | 6 | 1,80 | leeg | 90 % | – | – |
+| 20/12/2026 | 03:00:00 | 400 | Molenweg | 15 | 6 | 1,80 | 60 | 66 % | € 58,38 | € 19,46 |
+| 18/12/2026 | 04:00:00 | 600 | Geen | 20 | 6 | 1,80 | 80 | 100 % | € 77,84 | € 19,46 |
+
+Samen geeft dat het tempo 128 huizen per uur.
+
+- Bewaart de gebruiker zijn eerste eigen ronde, dan verdwijnen alle
+  voorbeeldrondes. Zo vervalsen ze zijn tempo niet.
+- Verwijdert de gebruiker alle rondes, dan blijft de lijst leeg, ook na
+  het herladen. De voorbeeldrondes komen niet terug.
+- Zijn de bewaarde gegevens kapot, dan komen de voorbeeldrondes terug.
+
+### Edge cases
+
+| Situatie | Resultaat |
+|---|---|
+| Bedragen niet ingevuld | de ronde wordt bewaard, netto winst en per uur tonen "–" |
+| Een negatief bedrag | bewaard als niet ingevuld, dus ook "–" |
+| Werktijd 0 | per uur: "Nog geen werktijd gemeten", zoals in Resultaat |
+| Totaal 0 huizen | percentage: "–" |
+| Later een straat verwijderen | een oude ronde verandert niet, de namen van de gemiste straten blijven staan |
+| Geen rondes | in de lijst "Nog geen rondes bewaard" |
 
 
 
@@ -258,6 +332,7 @@ Kiest de gebruiker een suggestie, met een klik of met de pijltjes en Enter:
 - Verbruik, prijs per liter en kilometers zijn altijd aan te passen
 - Straat zoeken: de app toont de gemeente en stelt het aantal huizen voor.
   De gebruiker kan dat aantal aanpassen.
+- Geschiedenis van de rondes, met het gemiddelde tempo in huizen per uur
 
 ### Misschien
 

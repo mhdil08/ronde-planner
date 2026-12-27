@@ -379,6 +379,56 @@ input:focus-visible,
   display: none;
 }
 
+/* Geschiedenis: tempo bovenaan, elke ronde een eigen kaart */
+.tempo {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.rondes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.ronde-kaart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 2px solid var(--rand);
+  border-radius: var(--hoek);
+}
+
+.ronde-kop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ronde-datum {
+  font-weight: 700;
+}
+
+/* Voorbeeldrondes vallen op, zodat niemand ze voor echte rondes houdt */
+.label-voorbeeld {
+  padding: 2px 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 2px solid var(--tekst-zacht);
+  border-radius: 999px;
+  color: var(--tekst-zacht);
+}
+
+.ronde-kaart .rij {
+  padding: 6px 0;
+}
+
 /* Foutmelding: alleen zichtbaar als er tekst in staat */
 .foutmelding {
   margin: 0;
