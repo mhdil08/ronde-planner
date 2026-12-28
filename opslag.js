@@ -1,12 +1,14 @@
-// Straten, de lopende ronde, de invoer van Resultaat en de geschiedenis
-// bewaren en ophalen in de browser met localStorage
+// Straten, de lopende ronde, de invoer van Resultaat, de geschiedenis en
+// de invoer van de planning bewaren en ophalen in de browser met localStorage
 import { voorbeeldStraten } from "./straten.js";
 import { voorbeeldGeschiedenis } from "./geschiedenis.js";
+import { standaardPlanning } from "./planning.js";
 
 const SLEUTEL = "rondePlanner.straten";
 const SLEUTEL_RONDE = "rondePlanner.ronde";
 const SLEUTEL_INVOER = "rondePlanner.invoer";
 const SLEUTEL_GESCHIEDENIS = "rondePlanner.geschiedenis";
+const SLEUTEL_PLANNING = "rondePlanner.planning";
 
 // De vier velden van Resultaat
 const INVOER_VELDEN = ["kilometers", "verbruik", "prijsPerLiter", "verdiendBedrag"];
@@ -106,4 +108,38 @@ export function haalGeschiedenisOp() {
     // Kapotte gegevens: hieronder de voorbeeldrondes
   }
   return voorbeeldGeschiedenis();
+}
+
+// Bewaart alleen wat de gebruiker invult: { dagen, deadline, tempo }.
+// tempo is de tekst van het veld, "" als de gebruiker niets zelf invult.
+// De planning zelf wordt niet bewaard, de app berekent ze telkens opnieuw.
+export function bewaarPlanning(invoer) {
+  localStorage.setItem(SLEUTEL_PLANNING, JSON.stringify(invoer));
+}
+
+// Bij het eerste gebruik of bij kapotte gegevens: morgen en overmorgen,
+// elk 3 uur, deadline overmorgen en geen eigen tempo.
+export function haalPlanningOp(vandaag) {
+  try {
+    const bewaard = JSON.parse(localStorage.getItem(SLEUTEL_PLANNING));
+    if (
+      bewaard !== null &&
+      Array.isArray(bewaard.dagen) &&
+      typeof bewaard.deadline === "string" &&
+      typeof bewaard.tempo === "string"
+    ) {
+      // Een kapotte dag valt weg, de andere blijven
+      const dagen = bewaard.dagen.filter((dag) =>
+        dag !== null &&
+        Number.isFinite(dag.id) &&
+        typeof dag.datum === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(dag.datum) &&
+        Number.isFinite(dag.uren)
+      );
+      return { dagen, deadline: bewaard.deadline, tempo: bewaard.tempo };
+    }
+  } catch {
+    // Kapotte gegevens: hieronder de standaardplanning
+  }
+  return { ...standaardPlanning(vandaag), tempo: "" };
 }

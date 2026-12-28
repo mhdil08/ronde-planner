@@ -429,6 +429,47 @@ input:focus-visible,
   padding: 6px 0;
 }
 
+/* Planning: de samenvatting bovenaan valt op */
+.samenvatting {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.scherm > h3,
+.past-niet h3 {
+  margin: 0;
+  font-size: 1.3rem;
+}
+
+.past-niet {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.past-niet[hidden] {
+  display: none;
+}
+
+/* Een dag die niet meetelt: de reden in zachte tekst */
+.dag-reden {
+  margin: 0;
+  color: var(--tekst-zacht);
+  font-weight: 600;
+}
+
+/* Een straat die vorige keer gemist is, valt op, ook zonder kleur */
+.label-gemist {
+  padding: 2px 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border: 2px solid var(--fout);
+  border-radius: 999px;
+  color: var(--fout);
+  white-space: nowrap;
+}
+
 /* Foutmelding: alleen zichtbaar als er tekst in staat */
 .foutmelding {
   margin: 0;

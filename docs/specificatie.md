@@ -319,6 +319,133 @@ Kiest de gebruiker een suggestie, met een klik of met de pijltjes en Enter:
 
 
 
+## Planning
+
+Dit is het sterke punt van de app. Een bezorger heeft niet elke dag even
+veel tijd en weet vooraf niet of al zijn straten voor de deadline lukken.
+De planning verdeelt de straten van Mijn ronde over de dagen waarop hij
+tijd heeft, met de gemiste straten van vorige keer eerst, en zegt meteen
+of alles past.
+
+### Invoer
+
+- De straten van Mijn ronde.
+- Dagen: een datum en een aantal uren, bv. 2,5.
+- Een deadline: de laatste datum waarop alles klaar moet zijn. Verplicht.
+- Het tempo in huizen per uur.
+
+### Tempo
+
+Het tempo komt uit de geschiedenis (gemiddeld tempo, zie Geschiedenis).
+De gebruiker kan het aanpassen. Onder het veld staat waar het vandaan komt:
+"Uit je geschiedenis" of "Zelf ingevuld".
+
+- Een zelf ingevuld tempo wint, ook als de geschiedenis later een ander
+  tempo geeft.
+- Maakt de gebruiker het veld leeg, dan neemt de app weer het tempo uit de
+  geschiedenis.
+- Is er geen tempo in de geschiedenis of is het 0, dan vult de gebruiker
+  het zelf in.
+- Een tempo is een geheel getal van 1 of meer. Anders: "Vul een geheel
+  tempo van 1 of meer in".
+
+### Regels
+
+1. Capaciteit van een dag in huizen, naar beneden afgerond. Eerst naar hele
+   minuten: Math.floor(Math.round(uren * 60) * tempo / 60). Zo is 2,3 uur
+   aan 100 per uur 230 en niet 229.
+2. Dagen voor vandaag en dagen na de deadline tellen niet mee. Vandaag en
+   de deadline zelf tellen wel mee.
+3. Volgorde van de straten: eerst de straten die in de nieuwste ronde van
+   de geschiedenis gemist zijn, dan de andere. Binnen elke groep de meeste
+   huizen eerst, en bij evenveel huizen de volgorde van de lijst.
+4. Elke straat komt op de vroegste dag waar ze helemaal past. Een straat
+   wordt nooit gesplitst.
+5. Past een straat nergens, dan komt ze in "Past niet in de planning".
+6. Geschatte tijd per dag in minuten, naar boven afgerond:
+   Math.ceil(huizen * 60 / tempo).
+
+Gemiste straten:
+
+- De geschiedenis bewaart alleen de namen van de gemiste straten. Een
+  straat telt als gemist als haar naam in de nieuwste ronde gemist is.
+- Twee straten met dezelfde naam (bv. in twee gemeenten) krijgen dus
+  allebei voorrang.
+- De voorbeeldrondes tellen mee, net zoals voor het tempo.
+
+### Voorbeelden
+
+Tempo 128, straten van 120, 200, 220 en 60 huizen, dagen van 2 en 3 uur:
+capaciteit 256 en 384.
+
+| Gemist in de laatste ronde | Dag 1 (256) | Dag 2 (384) | Past niet | Bovenaan |
+|---|---|---|---|---|
+| geen | 220 | 200, 120 en 60 | – | "Alles past in de planning" |
+| de straat van 60 | 60 en 120 | 220 | 200 | "200 huizen passen niet in de planning" |
+
+Geschatte tijd zonder gemiste straten: dag 1 is 220 huizen, dus 104 minuten
+("1 u 44 min"). Dag 2 is 380 huizen, dus 179 minuten ("2 u 59 min").
+
+### Datums
+
+- Vandaag is de lokale datum van het toestel (getFullYear, getMonth,
+  getDate), niet toISOString. Die geeft de datum in UTC: in België is het
+  net na middernacht dan nog de dag ervoor. Om 00.30 uur is het dus al de
+  nieuwe dag.
+- De app bepaalt vandaag opnieuw telkens als ze de planning berekent.
+- Een datum verschijnt als dd/mm/jjjj, bv. 30/12/2026.
+
+### Het scherm Planning
+
+- Planning (op Mijn ronde): opent het scherm Planning. Daar gaat "Terug"
+  weer naar Mijn ronde. Stond Planning open, dan toont de app na het
+  herladen Mijn ronde.
+- Bovenaan: "Alles past in de planning", of hoeveel huizen niet passen,
+  bv. "200 huizen passen niet in de planning" of "1 huis past niet in de
+  planning".
+- Per dag, op datum: de datum, de uren, de straten, het aantal huizen en de
+  geschatte tijd. Bij een gemiste straat staat "Vorige keer gemist".
+- Geschatte tijd in uren en minuten, bv. "1 u 44 min". Onder een uur alleen
+  de minuten, bv. "44 min".
+- Een dag die niet meetelt, blijft zichtbaar met de reden: "Telt niet mee:
+  voor vandaag" of "Telt niet mee: na de deadline".
+- Onderaan "Past niet in de planning" met de straten die nergens passen.
+
+Dagen toevoegen, wijzigen en verwijderen:
+
+| Situatie | Resultaat |
+|---|---|
+| Datum en 2,5 uur | dag wordt bewaard |
+| Geen datum | melding: "Kies een datum" |
+| 0, -1, meer dan 24 of leeg | melding: "Vul een aantal uren van meer dan 0 en hoogstens 24 in" |
+| 24 uur | dag wordt bewaard |
+| Een datum die al in de planning staat | melding: "Deze datum staat al in de planning" |
+| Verwijderen | vraagt eerst "Dag van 30/12/2026 verwijderen?" |
+
+### Bewaren
+
+- Dagen, deadline en een zelf ingevuld tempo blijven bewaard na het
+  herladen van de pagina.
+- De planning zelf wordt niet bewaard. Verandert een straat, een dag, de
+  deadline of het tempo, dan berekent de app de planning opnieuw.
+- Eerste gebruik: morgen en overmorgen, elk 3 uur, deadline overmorgen.
+  Dat klopt ook op het einde van een maand en een jaar: met 30/12/2026 als
+  vandaag zijn dat 31/12/2026 en 01/01/2027.
+
+### Edge cases
+
+Er komt geen planning, alleen een duidelijke tekst bovenaan:
+
+| Situatie | Tekst |
+|---|---|
+| Geen straten | "Voeg eerst een straat toe" |
+| Geen dagen | "Voeg eerst een dag toe" |
+| Geen deadline | "Kies een deadline" |
+| Geen tempo | "Vul een tempo in" |
+| Geen dag tussen vandaag en de deadline (ook als de deadline voor vandaag ligt) | "Geen dag tussen vandaag en de deadline" |
+
+
+
 ## Features
 
 ### Zeker
@@ -333,6 +460,7 @@ Kiest de gebruiker een suggestie, met een klik of met de pijltjes en Enter:
 - Straat zoeken: de app toont de gemeente en stelt het aantal huizen voor.
   De gebruiker kan dat aantal aanpassen.
 - Geschiedenis van de rondes, met het gemiddelde tempo in huizen per uur
+- Planning: de straten verdelen over de dagen tot de deadline
 
 ### Misschien
 

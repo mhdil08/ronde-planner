@@ -55,6 +55,7 @@
       <p class="foutmelding" id="start-melding" role="alert"></p>
       <button type="button" class="knop knop-hoofd" id="knop-start">Start</button>
       <button type="button" class="knop" id="knop-geschiedenis">Geschiedenis</button>
+      <button type="button" class="knop" id="knop-planning">Planning</button>
     </section>
 
     <!-- Scherm 2: onderweg tijdens de ronde -->
@@ -146,6 +147,60 @@
       <ul class="rondes" id="lijst-geschiedenis"></ul>
 
       <button type="button" class="knop" id="knop-terug">Terug</button>
+    </section>
+
+    <!-- Scherm 5: de straten verdelen over de dagen tot de deadline.
+         app.js berekent de planning opnieuw bij elke wijziging. -->
+    <section class="scherm" id="planning" hidden>
+      <h2>Planning</h2>
+      <p class="samenvatting" id="planning-samenvatting" role="status"></p>
+
+      <div class="velden">
+        <label class="veld">
+          <span>Tempo (huizen per uur)</span>
+          <input type="number" inputmode="numeric" min="1" step="1" id="veld-tempo"
+                 aria-describedby="bron-tempo">
+        </label>
+        <!-- "Uit je geschiedenis" of "Zelf ingevuld" -->
+        <p class="hint" id="bron-tempo"></p>
+        <p class="foutmelding" id="melding-tempo" role="alert"></p>
+        <label class="veld">
+          <span>Deadline</span>
+          <input type="date" id="veld-deadline">
+        </label>
+      </div>
+
+      <h3>Dagen</h3>
+      <!-- app.js vult deze lijst, op datum -->
+      <ul class="rondes" id="lijst-dagen"></ul>
+
+      <button type="button" class="knop" id="knop-dag-toevoegen">Dag toevoegen</button>
+
+      <!-- Formulier om een dag toe te voegen of te wijzigen -->
+      <form class="formulier" id="dag-formulier" novalidate hidden>
+        <h3 id="dag-formulier-titel">Dag toevoegen</h3>
+        <p class="foutmelding" id="dag-foutmelding" role="alert"></p>
+        <label class="veld">
+          <span>Datum</span>
+          <input type="date" id="veld-dag-datum">
+        </label>
+        <label class="veld">
+          <span>Uren</span>
+          <input type="number" inputmode="decimal" min="0" max="24" step="any" id="veld-dag-uren">
+        </label>
+        <div class="knoppen-rij">
+          <button type="button" class="knop" id="knop-dag-annuleer">Annuleer</button>
+          <button type="submit" class="knop knop-hoofd">Bewaar</button>
+        </div>
+      </form>
+
+      <!-- Alleen zichtbaar als er straten niet passen -->
+      <div class="past-niet" id="vak-past-niet" hidden>
+        <h3>Past niet in de planning</h3>
+        <ul class="straten" id="lijst-past-niet"></ul>
+      </div>
+
+      <button type="button" class="knop" id="knop-terug-planning">Terug</button>
     </section>
 
   </main>
