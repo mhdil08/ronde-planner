@@ -8,7 +8,9 @@ import {
   verwijder,
   nieuwsteEerst,
   toonDatum,
-  voorbeeldGeschiedenis
+  voorbeeldGeschiedenis,
+  toonKorteDatum,
+  maakGrafiek
 } from "./geschiedenis.js";
 import { voorbeeldStraten, verwijderStraat } from "./straten.js";
 import { toonBedrag } from "./berekeningen.js";
@@ -202,4 +204,112 @@ test("de voorbeeldrondes geven de uitkomsten uit de specificatie", () => {
   assert.strictEqual(derde.perUur, null);
 
   assert.strictEqual(berekenTempo(voorbeeldGeschiedenis()), 128);
+});
+
+// --- Grafiek "Huizen per uur" ---
+
+// Een ronde op dag nr. van januari 2027, om 9.00 uur
+function rondeOpDag(dag, gegevens) {
+  const start = new Date(2027, 0, dag, 9, 0).getTime();
+  return item({ id: start, datum: start, ...gegevens });
+}
+
+test("toonKorteDatum geeft de dag als dd/mm", () => {
+  assert.strictEqual(toonKorteDatum(new Date(2026, 11, 22, 9, 0).getTime()), "22/12");
+  assert.strictEqual(toonKorteDatum(new Date(2027, 0, 2, 23, 59).getTime()), "02/01");
+});
+
+test("grafiek met de voorbeeldrondes: oudste links, hoogtes uit de specificatie", () => {
+  const grafiek = maakGrafiek(voorbeeldGeschiedenis());
+  assert.deepStrictEqual(
+    grafiek.staven.map(({ datum, tempo, hoogte }) => ({ datum, tempo, hoogte })),
+    [
+      { datum: "18/12", tempo: 150, hoogte: 100 },
+      { datum: "20/12", tempo: 133, hoogte: 88.7 },
+      { datum: "22/12", tempo: 108, hoogte: 72 }
+    ]
+  );
+  assert.deepStrictEqual(grafiek.gemiddelde, { tempo: 128, hoogte: 85.3 });
+});
+
+test("grafiek: elke staaf houdt het id van haar ronde", () => {
+  const voorbeelden = voorbeeldGeschiedenis();
+  const ids = maakGrafiek(voorbeelden).staven.map((staaf) => staaf.id);
+  assert.deepStrictEqual(ids, [voorbeelden[2].id, voorbeelden[1].id, voorbeelden[0].id]);
+});
+
+test("geen rondes: geen grafiek", () => {
+  assert.strictEqual(maakGrafiek([]), null);
+});
+
+test("geen enkele ronde met werktijd: geen grafiek", () => {
+  const geschiedenis = [rondeOpDag(1, { werktijd: 0 }), rondeOpDag(2, { werktijd: 0 })];
+  assert.strictEqual(maakGrafiek(geschiedenis), null);
+});
+
+test("een ronde zonder werktijd staat niet in de grafiek", () => {
+  const geschiedenis = [
+    rondeOpDag(3, { gedaneHuizen: 300, werktijd: 3 }),
+    rondeOpDag(2, { gedaneHuizen: 500, werktijd: 0 }),
+    rondeOpDag(1, { gedaneHuizen: 200, werktijd: 2 })
+  ];
+  const grafiek = maakGrafiek(geschiedenis);
+  assert.deepStrictEqual(grafiek.staven.map((staaf) => staaf.datum), ["01/01", "03/01"]);
+  // 500 huizen zonder werktijd tellen wel mee in het gemiddelde: 1000 / 5
+  assert.strictEqual(grafiek.gemiddelde.tempo, 200);
+});
+
+test("tempo 0: een staaf met hoogte 0, wel het getal 0 en de datum", () => {
+  const geschiedenis = [
+    rondeOpDag(1, { gedaneHuizen: 0, werktijd: 2 }),
+    rondeOpDag(2, { gedaneHuizen: 200, werktijd: 2 })
+  ];
+  const [nul, honderd] = maakGrafiek(geschiedenis).staven;
+  assert.deepStrictEqual(
+    { datum: nul.datum, tempo: nul.tempo, hoogte: nul.hoogte },
+    { datum: "01/01", tempo: 0, hoogte: 0 }
+  );
+  assert.strictEqual(honderd.hoogte, 100);
+});
+
+test("alle tempo's 0: alles op 0, niet gedeeld door 0", () => {
+  const geschiedenis = [
+    rondeOpDag(1, { gedaneHuizen: 0, werktijd: 2 }),
+    rondeOpDag(2, { gedaneHuizen: 0, werktijd: 3 })
+  ];
+  const grafiek = maakGrafiek(geschiedenis);
+  assert.deepStrictEqual(grafiek.staven.map((staaf) => staaf.hoogte), [0, 0]);
+  assert.deepStrictEqual(grafiek.gemiddelde, { tempo: 0, hoogte: 0 });
+});
+
+test("meer dan 8 rondes: de laatste 8, het gemiddelde van alle rondes", () => {
+  // Dag 1 en 2 zijn snel (400 per uur), de 8 rondes erna doen 100 per uur
+  const geschiedenis = [];
+  for (let dag = 1; dag <= 10; dag++) {
+    geschiedenis.push(rondeOpDag(dag, { gedaneHuizen: dag <= 2 ? 400 : 100, werktijd: 1 }));
+  }
+  const grafiek = maakGrafiek(geschiedenis);
+  assert.deepStrictEqual(
+    grafiek.staven.map((staaf) => staaf.datum),
+    ["03/01", "04/01", "05/01", "06/01", "07/01", "08/01", "09/01", "10/01"]
+  );
+  // 1600 huizen in 10 uur: het gemiddelde ligt boven alle staven
+  assert.deepStrictEqual(grafiek.gemiddelde, { tempo: 160, hoogte: 100 });
+  assert.ok(grafiek.staven.every((staaf) => staaf.hoogte === 62.5));
+});
+
+test("grafiek: de volgorde komt uit de datum, niet uit de lijst", () => {
+  const geschiedenis = [
+    rondeOpDag(2, { gedaneHuizen: 200, werktijd: 1 }),
+    rondeOpDag(3, { gedaneHuizen: 300, werktijd: 1 }),
+    rondeOpDag(1, { gedaneHuizen: 100, werktijd: 1 })
+  ];
+  assert.deepStrictEqual(maakGrafiek(geschiedenis).staven.map((staaf) => staaf.tempo), [100, 200, 300]);
+});
+
+test("grafiek verandert de geschiedenis niet", () => {
+  const geschiedenis = voorbeeldGeschiedenis();
+  const kopie = structuredClone(geschiedenis);
+  maakGrafiek(geschiedenis);
+  assert.deepStrictEqual(geschiedenis, kopie);
 });

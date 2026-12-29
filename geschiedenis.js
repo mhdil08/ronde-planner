@@ -99,6 +99,47 @@ export function toonDatum(tijdstip) {
   return `${dag}/${maand}/${datum.getFullYear()}`;
 }
 
+// Toont de dag kort, zonder jaar, bv. "18/12". Voor de grafiek.
+export function toonKorteDatum(tijdstip) {
+  return toonDatum(tijdstip).slice(0, 5);
+}
+
+// Zoveel rondes staan hoogstens in de grafiek "Huizen per uur"
+export const MAX_STAVEN = 8;
+
+// Gegevens voor de grafiek "Huizen per uur":
+// { staven: [{ id, datum, tempo, hoogte }], gemiddelde: { tempo, hoogte } }
+// - Een staaf per ronde met werktijd: de laatste 8, de oudste eerst.
+// - tempo: berekenTempo van die ene ronde.
+// - Het gemiddelde is dat van alle rondes, ook die niet in de grafiek staan.
+// - hoogte: een percentage met 1 cijfer na de komma. Het hoogste getal van
+//   de staven en het gemiddelde samen is 100. Is dat 0, dan is alles 0.
+// Geen enkele ronde met werktijd: null, dan komt er geen grafiek.
+export function maakGrafiek(geschiedenis) {
+  const rondes = geschiedenis
+    .map((item) => ({ item, tempo: berekenTempo([item]) }))
+    .filter((ronde) => ronde.tempo !== null)
+    .sort((a, b) => a.item.datum - b.item.datum)
+    .slice(-MAX_STAVEN);
+  if (rondes.length === 0) {
+    return null;
+  }
+
+  const gemiddelde = berekenTempo(geschiedenis);
+  const hoogste = Math.max(gemiddelde, ...rondes.map((ronde) => ronde.tempo));
+  const hoogte = (tempo) => (hoogste === 0 ? 0 : Math.round(tempo * 1000 / hoogste) / 10);
+
+  return {
+    staven: rondes.map(({ item, tempo }) => ({
+      id: item.id,
+      datum: toonKorteDatum(item.datum),
+      tempo,
+      hoogte: hoogte(tempo)
+    })),
+    gemiddelde: { tempo: gemiddelde, hoogte: hoogte(gemiddelde) }
+  };
+}
+
 // De drie verzonnen rondes bij het eerste gebruik, met de voorbeeldstraten
 // (samen 600 huizen). Samen: 1540 huizen in 12 uur, dus 128 huizen per uur.
 export function voorbeeldGeschiedenis() {

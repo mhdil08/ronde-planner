@@ -44,7 +44,8 @@ import {
   voegToe,
   verwijder,
   nieuwsteEerst,
-  toonDatum
+  toonDatum,
+  maakGrafiek
 } from "./geschiedenis.js";
 import {
   datumVan,
@@ -93,6 +94,9 @@ const knopNieuweRonde = document.getElementById("knop-nieuwe-ronde");
 const titelGeschiedenis = document.getElementById("titel-geschiedenis");
 const tempo = document.getElementById("tempo");
 const lijstGeschiedenis = document.getElementById("lijst-geschiedenis");
+const grafiek = document.getElementById("grafiek");
+const lijstStaven = document.getElementById("staven");
+const gemiddeldeLijn = document.getElementById("gemiddelde-lijn");
 const navigatie = document.getElementById("navigatie");
 const navKnoppen = navigatie.querySelectorAll(".nav-knop");
 const inhoud = document.getElementById("inhoud");
@@ -723,12 +727,47 @@ function maakRondeKaart(item) {
   return kaart;
 }
 
-// Tempo bovenaan en de rondes eronder, nieuwste eerst
+// Eén ronde in de grafiek: het tempo boven de staaf, de datum eronder.
+// app.js zet alleen de hoogte in procent, de CSS doet de rest. Een
+// schermlezer leest alleen de zin, bv. "18/12: 150 huizen per uur".
+function maakStaaf(staaf) {
+  const getal = maakElement("span", "staaf-getal", String(staaf.tempo));
+  const balk = maakElement("span", "staaf");
+  balk.style.setProperty("--hoogte", `${staaf.hoogte}%`);
+  const vak = maakElement("span", "staaf-vak");
+  vak.append(getal, balk);
+  vak.setAttribute("aria-hidden", "true");
+  const datum = maakElement("span", "staaf-datum", staaf.datum);
+  datum.setAttribute("aria-hidden", "true");
+
+  const zin = `${staaf.datum}: ${tekstHuizen(staaf.tempo)} per uur`;
+  const kolom = maakElement("li", "staaf-kolom");
+  kolom.append(maakElement("span", "alleen-schermlezer", zin), vak, datum);
+  return kolom;
+}
+
+// De grafiek "Huizen per uur", met de titel weg als er geen grafiek is.
+// Altijd zonder groeien: dat gebeurt alleen bij het openen van het scherm
+// (zie openGeschiedenis), niet na het verwijderen van een ronde.
+function toonGrafiek() {
+  const gegevens = maakGrafiek(geschiedenis);
+  grafiek.classList.remove("groeit");
+  grafiek.hidden = gegevens === null;
+  if (gegevens === null) {
+    lijstStaven.replaceChildren();
+    return;
+  }
+  lijstStaven.replaceChildren(...gegevens.staven.map(maakStaaf));
+  gemiddeldeLijn.style.setProperty("--hoogte", `${gegevens.gemiddelde.hoogte}%`);
+}
+
+// Tempo bovenaan, de grafiek en de rondes eronder, nieuwste eerst
 function toonGeschiedenis() {
   const huizenPerUur = berekenTempo(geschiedenis);
   tempo.textContent = huizenPerUur === null
     ? GEEN_TEMPO
     : `Gemiddeld tempo: ${tekstHuizen(huizenPerUur)} per uur`;
+  toonGrafiek();
 
   if (geschiedenis.length === 0) {
     lijstGeschiedenis.replaceChildren(maakElement("li", "lege-lijst", "Nog geen rondes bewaard"));
@@ -750,6 +789,8 @@ function vraagRondeVerwijderen(item) {
 function openGeschiedenis() {
   toonGeschiedenis();
   toonScherm("geschiedenis");
+  // Pas nu het scherm zichtbaar is: de staven groeien vanaf de onderkant
+  grafiek.classList.add("groeit");
 }
 
 // --- Planning ---

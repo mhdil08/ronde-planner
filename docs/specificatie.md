@@ -295,6 +295,55 @@ Samen geeft dat het tempo 128 huizen per uur.
   het herladen. De voorbeeldrondes komen niet terug.
 - Zijn de bewaarde gegevens kapot, dan komen de voorbeeldrondes terug.
 
+### Grafiek: huizen per uur
+
+Tussen het gemiddelde tempo en de lijst staat een staafgrafiek met de
+titel "Huizen per uur". Zo ziet de bezorger waar het gemiddelde tempo van
+de planning vandaan komt.
+
+- Een groene staaf per ronde, met het tempo erboven en de datum eronder,
+  kort als "22/12". Het tempo van één ronde is het tempo van regel
+  "Gemiddeld tempo", maar met alleen die ronde.
+- De laatste 8 rondes, de oudste links en de nieuwste rechts.
+- Een horizontale stippellijn op de hoogte van het gemiddelde tempo
+  bovenaan. De tekst "Gemiddeld" staat naast de titel, met een stukje
+  stippellijn ervoor. Zo staat ze nooit op een getal of een staaf.
+- Hoogte: het hoogste getal van de staven en het gemiddelde samen is 100 %.
+  Een hoogte heeft 1 cijfer na de komma.
+- Evenveel kolommen als staven: ook 1 of 2 rondes vullen de breedte. Een
+  staaf is hoogstens ongeveer 64px breed, in het midden van haar kolom.
+
+Met de 3 voorbeeldrondes:
+
+| Datum | Tempo | Hoogte |
+|---|---|---|
+| 18/12 | 600 / 4 = 150 | 100 % |
+| 20/12 | 400 / 3 = 133 | 88,7 % |
+| 22/12 | 540 / 5 = 108 | 72 % |
+| Gemiddeld | 128 | 85,3 % |
+
+De hoogte rekent met het afgeronde tempo: 133 / 150 is 88,7 %.
+
+| Situatie | Resultaat |
+|---|---|
+| Geen rondes, of geen enkele ronde met werktijd | geen grafiek en geen titel |
+| Een ronde zonder werktijd | staat niet in de grafiek, telt wel mee in het gemiddelde (met 0 uur) |
+| Tempo 0 | geen staaf, wel het getal 0 en de datum |
+| Alle tempo's 0 | alle hoogtes 0, de lijn op de bodem, geen deling door 0 |
+| Meer dan 8 rondes | alleen de laatste 8, het gemiddelde blijft dat van alle rondes (de lijn kan dan boven alle staven liggen) |
+
+- Opent de gebruiker Geschiedenis, dan groeien de staven vanaf de onderkant:
+  elk in 500 ms, telkens 60 ms na de vorige.
+- Na het verwijderen van een ronde springen de staven meteen naar hun
+  nieuwe hoogte, zonder opnieuw te groeien.
+- Vraagt het toestel minder beweging (prefers-reduced-motion), dan staan de
+  staven meteen juist.
+- Een schermlezer leest de grafiek als een lijst, bv. "18/12: 150 huizen
+  per uur". De stippellijn en "Gemiddeld" leest hij niet: het gemiddelde
+  staat al bovenaan.
+- 8 staven op een scherm van 320px: niets valt buiten beeld of over
+  elkaar.
+
 ### Edge cases
 
 | Situatie | Resultaat |
