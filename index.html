@@ -2,20 +2,36 @@
 <html lang="nl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- viewport-fit=cover: anders is env(safe-area-inset-bottom) op een
+       iPhone altijd 0 -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ronde Planner</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main>
+  <!-- Kop: donkergroene balk met een gele stippellijn eronder, zoals op een weg -->
+  <header class="kop">
+    <div class="kop-inhoud">
+      <h1>Ronde Planner</h1>
+      <!-- Op een gsm vast onderaan, vanaf 800px hier bovenaan (zie style.css).
+           app.js zet aria-current="page" op de knop van het open scherm. -->
+      <nav class="navigatie" id="navigatie" aria-label="Hoofdmenu">
+        <button type="button" class="nav-knop" data-tab="ronde" aria-current="page">Ronde</button>
+        <button type="button" class="nav-knop" data-tab="planning">Planning</button>
+        <button type="button" class="nav-knop" data-tab="geschiedenis">Geschiedenis</button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inhoud">
 
     <!-- Scherm 1: de ronde voorbereiden -->
     <section class="scherm" id="voorbereiden">
-      <h1>Mijn ronde</h1>
+      <h2>Mijn ronde</h2>
       <p class="overzicht" id="overzicht"></p>
 
-      <!-- app.js vult deze lijst -->
-      <ul class="straten" id="lijst-mijn-ronde"></ul>
+      <!-- app.js vult deze lijst. Vanaf 800px in twee kolommen. -->
+      <ul class="straten kolommen" id="lijst-mijn-ronde"></ul>
 
       <button type="button" class="knop" id="knop-straat-toevoegen">Straat toevoegen</button>
 
@@ -54,8 +70,6 @@
 
       <p class="foutmelding" id="start-melding" role="alert"></p>
       <button type="button" class="knop knop-hoofd" id="knop-start">Start</button>
-      <button type="button" class="knop" id="knop-geschiedenis">Geschiedenis</button>
-      <button type="button" class="knop" id="knop-planning">Planning</button>
     </section>
 
     <!-- Scherm 2: onderweg tijdens de ronde -->
@@ -68,8 +82,8 @@
       </div>
 
       <p class="uitleg">Tik op een straat als ze klaar is.</p>
-      <!-- app.js vult deze lijst -->
-      <ul class="straten" id="lijst-onderweg"></ul>
+      <!-- app.js vult deze lijst. Vanaf 800px in twee kolommen. -->
+      <ul class="straten kolommen" id="lijst-onderweg"></ul>
 
       <div class="knoppen-rij">
         <!-- app.js zet de tekst op "Verder" tijdens een pauze -->
@@ -78,8 +92,8 @@
       </div>
     </section>
 
-    <!-- Scherm 3: het resultaat na de ronde -->
-    <section class="scherm" id="resultaat" hidden>
+    <!-- Scherm 3: het resultaat na de ronde. Smal, ook op een laptop. -->
+    <section class="scherm scherm-smal" id="resultaat" hidden>
       <h2>Resultaat</h2>
 
       <!-- app.js rekent opnieuw bij elke toets. Onder elk veld een melding
@@ -140,13 +154,12 @@
 
     <!-- Scherm 4: de bewaarde rondes, nieuwste eerst -->
     <section class="scherm" id="geschiedenis" hidden>
-      <h2>Geschiedenis</h2>
+      <!-- tabindex="-1": na het verwijderen van een ronde gaat de focus hierheen -->
+      <h2 id="titel-geschiedenis" tabindex="-1">Geschiedenis</h2>
       <p class="tempo" id="tempo"></p>
 
-      <!-- app.js vult deze lijst -->
-      <ul class="rondes" id="lijst-geschiedenis"></ul>
-
-      <button type="button" class="knop" id="knop-terug">Terug</button>
+      <!-- app.js vult deze lijst. Vanaf 800px in twee kolommen. -->
+      <ul class="rondes kolommen" id="lijst-geschiedenis"></ul>
     </section>
 
     <!-- Scherm 5: de straten verdelen over de dagen tot de deadline.
@@ -171,8 +184,9 @@
       </div>
 
       <h3>Dagen</h3>
-      <!-- app.js vult deze lijst, op datum -->
-      <ul class="rondes" id="lijst-dagen"></ul>
+      <!-- app.js vult deze lijst, op datum. Vanaf 800px in twee kolommen,
+           de straten binnen één dag blijven in één kolom. -->
+      <ul class="rondes kolommen" id="lijst-dagen"></ul>
 
       <button type="button" class="knop" id="knop-dag-toevoegen">Dag toevoegen</button>
 
@@ -197,10 +211,8 @@
       <!-- Alleen zichtbaar als er straten niet passen -->
       <div class="past-niet" id="vak-past-niet" hidden>
         <h3>Past niet in de planning</h3>
-        <ul class="straten" id="lijst-past-niet"></ul>
+        <ul class="straten kolommen" id="lijst-past-niet"></ul>
       </div>
-
-      <button type="button" class="knop" id="knop-terug-planning">Terug</button>
     </section>
 
   </main>

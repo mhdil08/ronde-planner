@@ -1,20 +1,36 @@
-/* Kleuren en maten op één plaats */
+/* Kleuren en maten op één plaats. Het contrast van tekst is overal
+   minstens 4,5 op 1. Geel is alleen een accent: nooit als tekst op een
+   lichte achtergrond, want daar is het contrast maar 1,65 op 1. */
 :root {
-  --achtergrond: #f2f2f2;
+  --achtergrond: #eef4ef;       /* licht, met een zweem groen */
   --vlak: #ffffff;
   --tekst: #111111;
-  --tekst-zacht: #444444;
-  --rand: #888888;
-  --hoofdkleur: #0b5d1e;
+  --tekst-zacht: #3f4b43;
+  --rand: #7a877e;              /* randen van velden: 3,75 op 1 op wit */
+  --lijn: #cdd8cf;              /* scheidingslijnen, alleen versiering */
+  --hoofdkleur: #0b5d1e;        /* donkergroen */
   --hoofdkleur-donker: #063d13;
-  --focus: #ffbf00;
+  --hoofdkleur-licht: #e3f3e6;  /* een aangevinkte straat */
+  --op-hoofdkleur: #ffffff;     /* tekst op donkergroen */
+  --accent: #ffbf00;            /* geel */
   --fout: #b00020;
+  --fout-licht: #fdecea;
   --hoek: 12px;
   --tikhoogte: 56px;
+  --smal: 36rem;                /* formulieren en Resultaat op een laptop */
+  /* Vaste hoogte van de navigatie op een gsm, zonder de rand onderaan een
+     iPhone: knoppen van 60px en een lijn van 1px, plus wat speling */
+  --nav-hoogte: 64px;
 }
 
 * {
   box-sizing: border-box;
+}
+
+/* Wie met de tab-toets een element kiest, ziet het altijd boven de vaste
+   navigatie */
+html {
+  scroll-padding-bottom: calc(var(--nav-hoogte) + env(safe-area-inset-bottom) + 8px);
 }
 
 body {
@@ -26,14 +42,119 @@ body {
   line-height: 1.4;
 }
 
-/* Smalle kolom: goed op een gsm, leesbaar op een laptop */
+/* --- Kop --- */
+
+.kop {
+  background: var(--hoofdkleur);
+  color: var(--op-hoofdkleur);
+  padding: 14px max(16px, env(safe-area-inset-right)) 12px max(16px, env(safe-area-inset-left));
+}
+
+/* De gele stippellijn, zoals in het midden van een weg */
+.kop::after {
+  content: "";
+  display: block;
+  height: 6px;
+  margin-top: 12px;
+  background: repeating-linear-gradient(
+    to right,
+    var(--accent) 0 32px,
+    transparent 32px 52px
+  );
+}
+
+.kop-inhoud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.kop h1 {
+  font-size: 1.5rem;
+}
+
+/* --- Navigatie: op een gsm vast onderaan --- */
+
+.navigatie {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 10;
+  display: flex;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  background: var(--hoofdkleur);
+  border-top: 1px solid var(--hoofdkleur-donker);
+}
+
+/* Typt de gebruiker in een tekst-, getal- of datumveld, dan is het
+   toetsenbord van de gsm open: de navigatie verdwijnt, zodat ze het veld
+   nooit bedekt. Een vinkje opent geen toetsenbord en verbergt ze niet.
+   Vanaf 800px geldt dit niet.
+
+   Verdwijnen gaat meteen (transition-delay: 0s), terugkomen pas na
+   300 ms. Een klik op bv. "Bewaar" onderaan het scherm haalt eerst de
+   focus uit het veld. Kwam de navigatie dan meteen terug, dan lag ze
+   precies onder de vinger en ving ze de klik op: de dag werd niet
+   bewaard. Met visibility: hidden kan ze geen klik opvangen, en
+   visibility verandert pas na de wachttijd, als de klik al voorbij is. */
+@media (max-width: 799.98px) {
+  .navigatie {
+    transition: visibility 0s 300ms;
+  }
+
+  body:has(input:is([type="text"], [type="number"], [type="date"]):focus) .navigatie {
+    visibility: hidden;
+    transition-delay: 0s;
+  }
+}
+
+.nav-knop {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 60px;
+  /* Bovenaan 6px extra: zo staat de tekst even hoog als bij de actieve knop */
+  padding: 12px 4px 8px;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--op-hoofdkleur);
+  background: transparent;
+  border: 0;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+/* De actieve knop valt ook zonder kleur op: een dikke balk, vettere tekst
+   en een donkerder vlak. De rand blijft ook zichtbaar met de hoge-contrast-
+   modus van Windows. */
+.nav-knop[aria-current="page"] {
+  padding-top: 6px;
+  border-top: 6px solid var(--accent);
+  font-weight: 800;
+  background: var(--hoofdkleur-donker);
+}
+
+/* Smalle gsm: "Geschiedenis" moet passen */
+@media (max-width: 360px) {
+  .nav-knop {
+    font-size: 0.875rem;
+  }
+}
+
+/* --- Inhoud --- */
+
+/* Smalle kolom op een gsm. Onderaan ruimte voor de vaste navigatie en de
+   rand van een iPhone, zodat ze nooit de laatste knop bedekt. */
 main {
   max-width: 480px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px max(16px, env(safe-area-inset-right)) calc(var(--nav-hoogte) + env(safe-area-inset-bottom) + 16px) max(16px, env(safe-area-inset-left));
 }
 
-/* Elk scherm is een eigen kaart, voorlopig onder elkaar */
+/* Elk scherm is een eigen kaart */
 .scherm {
   background: var(--vlak);
   border-radius: var(--hoek);
@@ -53,10 +174,6 @@ h1,
 h2 {
   margin: 0;
   line-height: 1.2;
-}
-
-h1 {
-  font-size: 2rem;
 }
 
 h2 {
@@ -84,18 +201,22 @@ h2 {
   gap: 8px;
 }
 
+/* Rustig: een dunne lijn. Met twee knoppen is een rij te breed voor een
+   gsm: "Wijzig" en "Verwijder" komen dan op een tweede regel. */
 .straat {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 8px 8px 8px 12px;
-  border: 2px solid var(--rand);
+  border: 1px solid var(--lijn);
   border-radius: var(--hoek);
 }
 
+/* Lange namen gaan naar een volgende regel, ook op 320px */
 .straat-naam {
-  flex: 1;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .straat-huizen {
@@ -122,9 +243,10 @@ h2 {
   background: var(--achtergrond);
 }
 
+/* De grote groene knop blijft de belangrijkste */
 .knop-hoofd {
   font-size: 1.3rem;
-  color: #ffffff;
+  color: var(--op-hoofdkleur);
   background: var(--hoofdkleur);
   border-color: var(--hoofdkleur);
 }
@@ -133,13 +255,16 @@ h2 {
   background: var(--hoofdkleur-donker);
 }
 
-/* Kleine knop in een rij, maar nog groot genoeg om aan te tikken */
+/* Kleine knop in een lijst: rustig, zonder dikke rand, maar nog minstens
+   44px hoog om aan te tikken */
 .knop-klein {
   width: auto;
-  min-height: 48px;
+  min-height: 44px;
   min-width: 88px;
-  padding: 8px 12px;
+  padding: 6px 14px;
   font-size: 1rem;
+  font-weight: 600;
+  border: 1px solid var(--rand);
 }
 
 .knoppen-rij {
@@ -151,12 +276,34 @@ h2 {
   flex: 1;
 }
 
-/* Duidelijke focus voor wie met het toetsenbord werkt */
+/* Kleine knoppen staan rechts, op hun eigen breedte */
+.knoppen-rij .knop-klein {
+  flex: 0 1 auto;
+}
+
+.straat .knop-klein:first-of-type,
+.ronde-kaart .knoppen-rij {
+  margin-left: auto;
+}
+
+.ronde-kaart .knoppen-rij {
+  justify-content: flex-end;
+}
+
+.ronde-kaart > .knop-klein {
+  align-self: flex-end;
+}
+
+/* Duidelijke focus voor wie met het toetsenbord werkt: geel met een
+   donkergroene rand eromheen. Zo is ze te zien op licht en op donkergroen. */
 .knop:focus-visible,
+.nav-knop:focus-visible,
 input:focus-visible,
-.tikvak:focus-within {
-  outline: 4px solid var(--focus);
-  outline-offset: 2px;
+.tikvak:focus-within,
+h2:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--hoofdkleur-donker);
 }
 
 /* Invulvelden */
@@ -174,10 +321,14 @@ input:focus-visible,
 }
 
 .veld input {
+  width: 100%;
+  min-width: 0;
   min-height: var(--tikhoogte);
   padding: 8px 12px;
   font: inherit;
   font-size: 1.25rem;
+  color: var(--tekst);
+  background: var(--vlak);
   border: 2px solid var(--rand);
   border-radius: var(--hoek);
 }
@@ -228,7 +379,7 @@ input:focus-visible,
 
 /* Klare straat valt op, ook buiten in de zon */
 .tikvak:has(input:checked) {
-  background: #e3f3e6;
+  background: var(--hoofdkleur-licht);
   border-color: var(--hoofdkleur);
 }
 
@@ -248,18 +399,21 @@ input:focus-visible,
   justify-content: space-between;
   gap: 12px;
   padding: 12px 0;
-  border-bottom: 1px solid #cccccc;
+  border-bottom: 1px solid var(--lijn);
 }
 
 .rij dt {
   color: var(--tekst-zacht);
 }
 
+/* Lange namen van gemiste straten gaan naar een volgende regel */
 .rij dd {
+  min-width: 0;
   margin: 0;
   font-weight: 700;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .rij-belangrijk {
@@ -287,6 +441,7 @@ input:focus-visible,
 .straat-gemeente {
   font-size: 0.95rem;
   color: var(--tekst-zacht);
+  overflow-wrap: anywhere;
 }
 
 .lege-lijst {
@@ -294,29 +449,18 @@ input:focus-visible,
   color: var(--tekst-zacht);
 }
 
-/* Met twee knoppen is een rij te breed voor een gsm:
-   de knoppen "Wijzig" en "Verwijder" komen op een tweede regel */
-.straat {
-  flex-wrap: wrap;
-}
-
-.straat .knop-klein {
-  flex: 1;
-}
-
-/* Knop "Verwijder": rood, zodat ze niet verward wordt met "Wijzig" */
+/* Knop "Verwijder": rode tekst, zodat ze niet verward wordt met "Wijzig" */
 .knop-verwijder {
   color: var(--fout);
-  border-color: var(--fout);
 }
 
-/* Formulier om een straat toe te voegen of te wijzigen */
+/* Formulier om een straat of een dag toe te voegen of te wijzigen */
 .formulier {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border: 2px solid var(--tekst);
+  border: 2px solid var(--hoofdkleur);
   border-radius: var(--hoek);
 }
 
@@ -347,19 +491,21 @@ input:focus-visible,
   align-items: center;
   min-height: var(--tikhoogte);
   padding: 8px 12px;
-  border-bottom: 1px solid #cccccc;
+  border-bottom: 1px solid var(--lijn);
   cursor: pointer;
 }
 
 .suggesties li:hover,
 .suggesties li.actief {
-  background: #e3f3e6;
+  background: var(--hoofdkleur-licht);
 }
 
-/* De suggestie die met de pijltjes gekozen is: ook zonder kleur te zien */
+/* De suggestie die met de pijltjes gekozen is: ook zonder kleur te zien,
+   een donkergroene rand met geel erbinnen */
 .suggesties li.actief {
-  outline: 4px solid var(--focus);
-  outline-offset: -4px;
+  outline: 2px solid var(--hoofdkleur-donker);
+  outline-offset: -2px;
+  box-shadow: inset 0 0 0 5px var(--accent);
 }
 
 .bron {
@@ -396,19 +542,21 @@ input:focus-visible,
 }
 
 .ronde-kaart {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 8px;
   padding: 12px;
-  border: 2px solid var(--rand);
+  border: 1px solid var(--lijn);
   border-radius: var(--hoek);
 }
 
 .ronde-kop {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .ronde-datum {
@@ -476,11 +624,99 @@ input:focus-visible,
   padding: 12px;
   font-weight: 700;
   color: var(--fout);
-  background: #fdecea;
+  background: var(--fout-licht);
   border: 2px solid var(--fout);
   border-radius: var(--hoek);
 }
 
 .foutmelding:empty {
   display: none;
+}
+
+/* --- Laptop: vanaf 800px --- */
+
+@media (min-width: 800px) {
+  html {
+    scroll-padding-bottom: 0;
+  }
+
+  .kop {
+    padding-top: 12px;
+  }
+
+  .kop-inhoud {
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .kop h1 {
+    font-size: 1.75rem;
+  }
+
+  /* De navigatie staat bovenaan, rechts in de kop */
+  .navigatie {
+    position: static;
+    gap: 4px;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .nav-knop {
+    flex: 0 0 auto;
+    min-height: 48px;
+    padding: 8px 18px 12px;
+    font-size: 1.0625rem;
+    border-radius: 8px 8px 0 0;
+  }
+
+  /* De balk staat hier onderaan */
+  .nav-knop[aria-current="page"] {
+    padding: 8px 18px;
+    border-top: 0;
+    border-bottom: 4px solid var(--accent);
+  }
+
+  .kop::after {
+    max-width: 1000px;
+    margin: 12px auto 0;
+  }
+
+  main {
+    max-width: 1000px;
+    padding: 24px max(24px, env(safe-area-inset-right)) 24px max(24px, env(safe-area-inset-left));
+  }
+
+  .scherm {
+    padding: 24px;
+  }
+
+  /* Straten, dagen en rondes in twee kolommen. Kaarten naast elkaar
+     mogen een verschillende hoogte hebben: niet uitrekken. */
+  .kolommen {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 12px;
+  }
+
+  .kolommen > .lege-lijst {
+    grid-column: 1 / -1;
+  }
+
+  /* Formulieren, velden en losse knoppen blijven smal genoeg om te lezen */
+  .formulier,
+  .velden,
+  .scherm > .knop,
+  .scherm > .foutmelding {
+    width: 100%;
+    max-width: var(--smal);
+  }
+
+  /* Resultaat: de hele kaart blijft smal, in het midden */
+  .scherm-smal {
+    max-width: calc(var(--smal) + 48px);
+    margin-left: auto;
+    margin-right: auto;
+  }
 }

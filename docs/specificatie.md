@@ -97,10 +97,36 @@ Er is altijd maar één scherm zichtbaar.
   en staat de werktijd daar.
 - Nieuwe ronde (in Resultaat): bewaart de ronde eerst in de geschiedenis,
   wist ze dan en gaat terug naar Mijn ronde. De straten blijven bewaard.
-- Geschiedenis (op Mijn ronde): opent het scherm Geschiedenis. Daar gaat
-  "Terug" weer naar Mijn ronde.
+  Een dubbele klik bewaart de ronde maar één keer.
 
-Na het herladen van de pagina:
+### Navigatie
+
+Op een gsm staan vast onderaan drie knoppen, vanaf 800px breed staan ze
+bovenaan: "Ronde", "Planning" en "Geschiedenis". Ze zijn er altijd, ook
+tijdens een ronde. Er zijn geen knoppen "Terug".
+
+- Ronde: toont Mijn ronde, Onderweg of Resultaat, volgens de ronde (zie de
+  tabel hieronder).
+- Planning: opent het scherm Planning.
+- Geschiedenis: opent het scherm Geschiedenis.
+- Tijdens een ronde kan de gebruiker Planning en Geschiedenis bekijken en
+  met "Ronde" terugkeren. De tijd loopt gewoon door.
+- De knop van het open scherm heeft aria-current="page" en valt ook zonder
+  kleur op: een dikke balk en vettere tekst.
+- Een klik op de knop die al open is, doet niets. Een open formulier
+  blijft dan open.
+- Naar een ander scherm gaan: een open formulier gaat dicht en het nieuwe
+  scherm begint bovenaan.
+- Een dubbele klik: de tweede klik doet niets op het nieuwe scherm. Een
+  klik in de inhoud tot 0,5 seconde na een wissel van scherm telt niet.
+- De vaste navigatie bedekt nooit de laatste knop, ook niet met de rand
+  onderaan een iPhone (env(safe-area-inset-bottom)).
+- Op een gsm verdwijnt de navigatie zolang een tekst-, getal- of
+  datumveld de focus heeft. Dan is het toetsenbord open en zo bedekt de
+  navigatie het veld niet. Een vinkje verbergt de navigatie niet. Vanaf
+  800px blijft de navigatie altijd zichtbaar.
+
+Na het herladen van de pagina toont de app altijd de tab "Ronde":
 
 | Bewaarde ronde | Scherm |
 |---|---|
@@ -108,7 +134,8 @@ Na het herladen van de pagina:
 | loopt nog (ook tijdens een pauze) | Onderweg, de teller loopt gewoon verder |
 | gestopt | Resultaat |
 
-Stond Geschiedenis open, dan toont de app na het herladen Mijn ronde.
+Stond Planning of Geschiedenis open, dan toont de app na het herladen ook
+het scherm uit deze tabel.
 
 
 
@@ -195,6 +222,7 @@ telkens opnieuw met regels 1 tot 4.
 Het scherm Geschiedenis toont de rondes, de nieuwste eerst. Per ronde:
 datum, werktijd, percentage, netto winst en per uur, en een knop
 "Verwijder". Verwijderen vraagt eerst "Ronde van 18/12/2026 verwijderen?".
+Na het verwijderen gaat de focus naar de titel "Geschiedenis".
 
 ### Gemiddeld tempo
 
@@ -397,9 +425,9 @@ Geschatte tijd zonder gemiste straten: dag 1 is 220 huizen, dus 104 minuten
 
 ### Het scherm Planning
 
-- Planning (op Mijn ronde): opent het scherm Planning. Daar gaat "Terug"
-  weer naar Mijn ronde. Stond Planning open, dan toont de app na het
-  herladen Mijn ronde.
+- De knop "Planning" in de navigatie opent het scherm Planning, ook
+  tijdens een ronde (zie Navigatie). Stond Planning open, dan toont de app
+  na het herladen de tab "Ronde".
 - Bovenaan: "Alles past in de planning", of hoeveel huizen niet passen,
   bv. "200 huizen passen niet in de planning" of "1 huis past niet in de
   planning".

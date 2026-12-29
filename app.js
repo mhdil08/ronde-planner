@@ -88,11 +88,12 @@ const resultaatBenzinekost = document.getElementById("resultaat-benzinekost");
 const resultaatNettoWinst = document.getElementById("resultaat-netto-winst");
 const resultaatPerUur = document.getElementById("resultaat-per-uur");
 const knopNieuweRonde = document.getElementById("knop-nieuwe-ronde");
-const knopGeschiedenis = document.getElementById("knop-geschiedenis");
-const knopTerug = document.getElementById("knop-terug");
+const titelGeschiedenis = document.getElementById("titel-geschiedenis");
 const tempo = document.getElementById("tempo");
 const lijstGeschiedenis = document.getElementById("lijst-geschiedenis");
-const knopPlanning = document.getElementById("knop-planning");
+const navigatie = document.getElementById("navigatie");
+const navKnoppen = navigatie.querySelectorAll(".nav-knop");
+const inhoud = document.getElementById("inhoud");
 const planningSamenvatting = document.getElementById("planning-samenvatting");
 const veldTempo = document.getElementById("veld-tempo");
 const bronTempo = document.getElementById("bron-tempo");
@@ -108,7 +109,6 @@ const veldDagUren = document.getElementById("veld-dag-uren");
 const knopDagAnnuleer = document.getElementById("knop-dag-annuleer");
 const vakPastNiet = document.getElementById("vak-past-niet");
 const lijstPastNiet = document.getElementById("lijst-past-niet");
-const knopTerugPlanning = document.getElementById("knop-terug-planning");
 
 // De vier velden van Resultaat, met dezelfde namen als in de opslag
 const velden = {
@@ -437,12 +437,75 @@ veldHuizen.addEventListener("input", () => {
 
 bronSuggesties.textContent = BRON;
 
-// Toont alleen het scherm met dit id
+// --- Schermen en navigatie ---
+
+// Het scherm dat nu open is. In index.html is dat Mijn ronde.
+let openScherm = "voorbereiden";
+
+// Een dubbele klik: de tweede klik valt op het nieuwe scherm, bv. op een
+// knop "Verwijder" of "Start" die net op die plaats staat. Zo lang na een
+// wissel telt een klik in de inhoud niet.
+const WACHTTIJD_NA_WISSEL = 500;
+let klikkenNegerenTot = 0;
+
+// De knop in de navigatie bij een scherm: Mijn ronde, Onderweg en
+// Resultaat vallen onder "Ronde"
+function tabVan(schermId) {
+  return schermId === "planning" || schermId === "geschiedenis" ? schermId : "ronde";
+}
+
+// Toont alleen het scherm met dit id. Is het een ander scherm dan nu: open
+// formulieren dicht, bovenaan beginnen en de knop in de navigatie aanduiden.
+// Pauze en Verder tonen hetzelfde scherm opnieuw, dan verandert er niets.
 function toonScherm(id) {
   for (const scherm of schermen) {
     scherm.hidden = scherm.id !== id;
   }
+  if (id === openScherm) {
+    return;
+  }
+  openScherm = id;
+  sluitFormulier();
+  sluitDagFormulier();
+  window.scrollTo(0, 0);
+  klikkenNegerenTot = performance.now() + WACHTTIJD_NA_WISSEL;
+
+  const tab = tabVan(id);
+  for (const knop of navKnoppen) {
+    if (knop.dataset.tab === tab) {
+      knop.setAttribute("aria-current", "page");
+    } else {
+      knop.removeAttribute("aria-current");
+    }
+  }
 }
+
+// Een klik op de knop die al open is, doet niets: een open formulier
+// blijft open. "Ronde" kiest het scherm uit de ronde, de tijd loopt door.
+function kiesTab(tab) {
+  if (tab === tabVan(openScherm)) {
+    return;
+  }
+  if (tab === "ronde") {
+    toonRonde();
+  } else if (tab === "planning") {
+    openPlanning();
+  } else {
+    openGeschiedenis();
+  }
+}
+
+for (const knop of navKnoppen) {
+  knop.addEventListener("click", () => kiesTab(knop.dataset.tab));
+}
+
+// Vangt de klik op voor hij bij een knop of vinkje komt (capture)
+inhoud.addEventListener("click", (gebeurtenis) => {
+  if (performance.now() < klikkenNegerenTot) {
+    gebeurtenis.preventDefault();
+    gebeurtenis.stopPropagation();
+  }
+}, true);
 
 function toonTeller() {
   tellerTijd.textContent = toonTijd(werktijdTotNu(ronde, Date.now()));
@@ -659,22 +722,16 @@ function vraagRondeVerwijderen(item) {
   if (confirm(`Ronde van ${toonDatum(item.datum)} verwijderen?`)) {
     vervangGeschiedenis(verwijder(geschiedenis, item.id));
     toonGeschiedenis();
-    // De knop is weg: de focus naar een vaste plaats op het scherm
-    knopTerug.focus();
+    // De knop is weg: de focus naar de titel van het scherm
+    titelGeschiedenis.focus();
   }
 }
 
-knopGeschiedenis.addEventListener("click", () => {
-  sluitFormulier();
+// Ook tijdens een ronde: de tijd loopt gewoon door
+function openGeschiedenis() {
   toonGeschiedenis();
   toonScherm("geschiedenis");
-});
-
-// Terug naar Mijn ronde: de geschiedenis opent alleen als er geen ronde is
-knopTerug.addEventListener("click", () => {
-  toonRonde();
-  knopGeschiedenis.focus();
-});
+}
 
 // --- Planning ---
 
@@ -864,21 +921,14 @@ veldDeadline.addEventListener("input", () => {
   vervangPlanningInvoer({ deadline: veldDeadline.value });
 });
 
-knopPlanning.addEventListener("click", () => {
-  sluitFormulier();
-  sluitDagFormulier();
+// Ook tijdens een ronde: de tijd loopt gewoon door. Na het herladen toont
+// de app altijd de tab "Ronde".
+function openPlanning() {
   zetTempoVeld();
   veldDeadline.value = planningInvoer.deadline;
   toonPlanning();
   toonScherm("planning");
-});
-
-// Terug naar Mijn ronde. Na het herladen toont de app ook Mijn ronde.
-knopTerugPlanning.addEventListener("click", () => {
-  sluitDagFormulier();
-  toonRonde();
-  knopPlanning.focus();
-});
+}
 
 // De bewaarde invoer terugzetten voor er iets getoond wordt
 const invoer = haalInvoerOp();
