@@ -79,6 +79,8 @@ const startMelding = document.getElementById("start-melding");
 const knopStart = document.getElementById("knop-start");
 const tellerTijd = document.getElementById("teller-tijd");
 const tellerPercentage = document.getElementById("teller-percentage");
+const wegVak = document.getElementById("weg-vak");
+const wegKlaar = document.getElementById("weg-klaar");
 const knopPauze = document.getElementById("knop-pauze");
 const knopFinish = document.getElementById("knop-finish");
 const resultaatPercentage = document.getElementById("resultaat-percentage");
@@ -511,10 +513,26 @@ function toonTeller() {
   tellerTijd.textContent = toonTijd(werktijdTotNu(ronde, Date.now()));
 }
 
+// Het percentage met regel 1, of null zonder huizen
+function huidigPercentage() {
+  return berekenPercentage(gedaneHuizen(ronde, straten), totaalHuizen(straten));
+}
+
 // Geeft bv. "53 %". Zonder huizen de melding uit regel 1.
 function tekstPercentage() {
-  const percentage = berekenPercentage(gedaneHuizen(ronde, straten), totaalHuizen(straten));
+  const percentage = huidigPercentage();
   return percentage === null ? FOUT_GEEN_STRATEN : `${percentage} %`;
+}
+
+// Onderweg: de tekst in het midden van de weg en de stand van de weg.
+// app.js zet alleen --klaar, style.css tekent en laat de wagen rijden.
+// Zonder huizen: de melding in kleinere letters en de weg op 0 %.
+function toonPercentageOnderweg() {
+  const percentage = huidigPercentage();
+  tellerPercentage.textContent = tekstPercentage();
+  tellerPercentage.toggleAttribute("data-melding", percentage === null);
+  wegVak.style.setProperty("--klaar", String(percentage ?? 0));
+  wegKlaar.textContent = percentage === 100 ? "Alle straten zijn klaar" : "";
 }
 
 // Elke gemiste straat op een eigen regel, of "Geen"
@@ -535,7 +553,7 @@ function toonGemisteStraten() {
 function vinkStraat(id, klaar) {
   ronde = klaar ? vinkAan(ronde, id) : vinkUit(ronde, id);
   bewaarRonde(ronde);
-  tellerPercentage.textContent = tekstPercentage();
+  toonPercentageOnderweg();
 }
 
 // Kiest het scherm uit de ronde: geen ronde, lopende ronde of gestopte ronde
@@ -549,7 +567,8 @@ function toonRonde() {
   }
   if (ronde.finish === null) {
     knopPauze.textContent = isGepauzeerd(ronde) ? "Verder" : "Pauze";
-    tellerPercentage.textContent = tekstPercentage();
+    // Voor het scherm zichtbaar wordt: dan rijdt de wagen niet vanaf 0
+    toonPercentageOnderweg();
     toonTeller();
     tellerInterval = setInterval(toonTeller, 1000);
     toonScherm("onderweg");

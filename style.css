@@ -15,6 +15,11 @@
   --accent: #ffbf00;            /* geel */
   --fout: #b00020;
   --fout-licht: #fdecea;
+  /* De ronde weg in Onderweg */
+  --weg: #3b403d;               /* donkergrijs */
+  --weg-klaar: #38a856;         /* groen: 3,47 op 1 tegen de weg */
+  --wagen: #f4f6f4;
+  --wagen-donker: #1c2a22;      /* rand, wielen en voorruit */
   --hoek: 12px;
   --tikhoogte: 56px;
   --smal: 36rem;                /* formulieren en Resultaat op een laptop */
@@ -333,27 +338,143 @@ h2:focus-visible {
   border-radius: var(--hoek);
 }
 
-/* Tijd en percentage onderweg: heel groot */
-.teller {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
+/* --- De ronde weg in Onderweg ---
+   app.js zet alleen --klaar: het percentage, van 0 tot 100. Alle cirkels
+   hebben pathLength="100", dus 1px op de cirkel is 1 %. */
+
+.weg-vak {
+  --klaar: 0;
+  position: relative;
+  width: min(240px, 100%);
+  margin: 0 auto;
 }
 
-.teller p {
+.weg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.weg-baan,
+.weg-klaar-deel,
+.weg-streep {
+  fill: none;
+  /* Rechte uiteinden: zo is er bij 0 % geen groen stipje */
+  stroke-linecap: butt;
+}
+
+.weg-baan,
+.weg-klaar-deel {
+  stroke-width: 30;
+}
+
+.weg-baan {
+  stroke: var(--weg);
+}
+
+/* Eén streep van 100 % en een gat van 100 %. Hoe minder klaar, hoe
+   verder de streep verschuift: bij 0 % staat er niets, bij 100 % de hele
+   cirkel.
+   Bij 0 % valt het begin van de volgende streep precies bovenaan en
+   tekent de browser daar een heel dunne groene lijn. Daarom de opacity:
+   min(1, 0) is 0, dus onzichtbaar; vanaf 1 % is min(1, --klaar) 1, dus
+   volledig zichtbaar. */
+.weg-klaar-deel {
+  stroke: var(--weg-klaar);
+  stroke-dasharray: 100px 100px;
+  stroke-dashoffset: calc((100 - var(--klaar)) * 1px);
+  opacity: min(1, var(--klaar));
+}
+
+.weg-streep {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 1.25px 1.25px;
+}
+
+/* De wagen draait rond het midden van de tekening: 3,6 graden per %.
+   Van 100 naar 75 % gaat de hoek van 360 naar 270 graden: hij rijdt
+   terug en springt niet. */
+.weg-wagen {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  transform: rotate(calc(var(--klaar) * 3.6deg));
+}
+
+.wagen-bak {
+  fill: var(--wagen);
+  stroke: var(--wagen-donker);
+  stroke-width: 1.5;
+}
+
+.wagen-wiel,
+.wagen-ruit {
+  fill: var(--wagen-donker);
+}
+
+/* De rit: het groen en de wagen even lang en met dezelfde curve, zodat ze
+   samen blijven. Tik je tijdens een rit op een andere straat, dan rijdt
+   de wagen van waar hij nu is naar de nieuwe stand, zonder te springen.
+   Een verborgen scherm (display: none) rijdt niet: bij het openen of na
+   het herladen staat alles meteen juist. */
+.weg-klaar-deel {
+  transition: stroke-dashoffset 600ms ease-in-out;
+}
+
+.weg-wagen {
+  transition: transform 600ms ease-in-out;
+}
+
+/* Minder beweging gevraagd: geen rit, wel de juiste stand */
+@media (prefers-reduced-motion: reduce) {
+  .weg-klaar-deel,
+  .weg-wagen {
+    transition: none;
+  }
+}
+
+/* Percentage en werktijd in het midden, binnen de weg */
+.weg-midden {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 18%;
+  text-align: center;
+}
+
+.weg-midden p {
   margin: 0;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.teller-tijd {
-  font-size: 2.5rem;
+  line-height: 1.15;
 }
 
 .teller-percentage {
   font-size: 2.5rem;
+  color: var(--hoofdkleur);
+}
+
+.teller-tijd {
+  font-size: 1.5rem;
+}
+
+/* Geen huizen: de melding is te lang voor grote letters */
+.teller-percentage[data-melding] {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--tekst);
+  overflow-wrap: anywhere;
+}
+
+/* Altijd één regel hoog, ook leeg: zo verspringt de lijst niet */
+.weg-klaar {
+  min-height: 1.4em;
+  margin: 0;
+  font-weight: 700;
+  text-align: center;
   color: var(--hoofdkleur);
 }
 
@@ -689,6 +810,10 @@ h2:focus-visible {
 
   .scherm {
     padding: 24px;
+  }
+
+  .weg-vak {
+    width: 280px;
   }
 
   /* Straten, dagen en rondes in twee kolommen. Kaarten naast elkaar

@@ -173,6 +173,38 @@ Verder:
 - De lijst wordt niet opnieuw getekend bij elk vinkje. Zo blijft wie met
   het toetsenbord werkt op dezelfde plaats.
 
+### De weg in Onderweg
+
+Bovenaan Onderweg staat een ronde weg: donkergrijs, met een gele
+stippellijn in het midden. Het deel dat klaar is (het percentage van
+regel 1), is groen. Het begint bovenaan en loopt met de klok mee. Een
+kleine bestelwagen, van bovenaf gezien, rijdt mee tot het einde van het
+groen, met de voorkant in de rijrichting. In het midden staan groot het
+percentage en daaronder de werktijd.
+
+| Situatie | Resultaat |
+|---|---|
+| 0 % | geen groen, de wagen staat bovenaan |
+| 53 % | iets meer dan de helft groen, de wagen staat net voorbij onderaan |
+| 100 % | de hele weg groen, onder de weg "Alle straten zijn klaar" |
+| geen huizen | in het midden "Voeg eerst een straat toe", de weg op 0 % |
+
+- Een straat aanvinken of uitvinken: de wagen rijdt in ongeveer 600 ms
+  vloeiend naar de nieuwe plaats. Bij uitvinken rijdt hij terug, ook van
+  100 % naar minder. Snel na elkaar tikken: hij rijdt door naar de laatste
+  stand, zonder te springen.
+- Bij het openen van Onderweg en na het herladen staat alles meteen juist,
+  zonder rit vanaf 0.
+- Vraagt het toestel minder beweging (prefers-reduced-motion), dan rijdt de
+  wagen niet, maar de stand is wel juist.
+- De ruimte voor "Alle straten zijn klaar" is er altijd, ook leeg. Zo
+  verspringt de lijst niet. Een schermlezer leest de zin voor als hij
+  verschijnt (role="status").
+- De tekening is verborgen voor schermlezers. Het percentage en de werktijd
+  blijven gewone tekst.
+- Op een gsm is de weg ongeveer 240px breed, vanaf 800px 280px. Op een
+  scherm van 320px valt niets buiten beeld.
+
 
 
 ## Kosten en verdienste
