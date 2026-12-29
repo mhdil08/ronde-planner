@@ -23,6 +23,10 @@ import { totaalHuizen } from "./straten.js";
 
 const MS_PER_UUR = 3600000;
 
+// Een ronde met minder werktijd telt niet mee voor het tempo: 5 minuten,
+// in milliseconden. Precies 5 minuten telt wel mee.
+export const MINIMALE_WERKTIJD = 5 * 60 * 1000;
+
 // Maakt van een gestopte ronde een ronde voor de geschiedenis.
 // invoer is de tekst van de vier velden van Resultaat, bv. { kilometers: "20", ... }
 export function maakGeschiedenisRonde(ronde, straten, invoer) {
@@ -63,11 +67,16 @@ export function berekenUitkomst(item) {
 
 // Gemiddeld tempo in huizen per uur, naar beneden afgerond:
 // alle gedane huizen samen, gedeeld door alle werktijd samen.
+// Alleen rondes van minstens 5 minuten tellen mee, met hun huizen. Anders
+// geeft bv. 600 huizen in 7 seconden 308571 huizen per uur.
 // Eerst naar hele milliseconden, anders geeft 110 huizen / 1,1 uur
-// 99,99999999999999 in plaats van 100. Geen rondes of 0 werktijd: null.
+// 99,99999999999999 in plaats van 100. Geen ronde die meetelt: null.
 export function berekenTempo(geschiedenis) {
-  const huizen = geschiedenis.reduce((som, item) => som + item.gedaneHuizen, 0);
-  const uren = geschiedenis.reduce((som, item) => som + item.werktijd, 0);
+  const tellen = geschiedenis.filter(
+    (item) => Math.round(item.werktijd * MS_PER_UUR) >= MINIMALE_WERKTIJD
+  );
+  const huizen = tellen.reduce((som, item) => som + item.gedaneHuizen, 0);
+  const uren = tellen.reduce((som, item) => som + item.werktijd, 0);
   const milliseconden = Math.round(uren * MS_PER_UUR);
   if (milliseconden <= 0) {
     return null;
@@ -109,12 +118,12 @@ export const MAX_STAVEN = 8;
 
 // Gegevens voor de grafiek "Huizen per uur":
 // { staven: [{ id, datum, tempo, hoogte }], gemiddelde: { tempo, hoogte } }
-// - Een staaf per ronde met werktijd: de laatste 8, de oudste eerst.
+// - Een staaf per ronde van minstens 5 minuten: de laatste 8, de oudste eerst.
 // - tempo: berekenTempo van die ene ronde.
 // - Het gemiddelde is dat van alle rondes, ook die niet in de grafiek staan.
 // - hoogte: een percentage met 1 cijfer na de komma. Het hoogste getal van
 //   de staven en het gemiddelde samen is 100. Is dat 0, dan is alles 0.
-// Geen enkele ronde met werktijd: null, dan komt er geen grafiek.
+// Geen enkele ronde van minstens 5 minuten: null, dan komt er geen grafiek.
 export function maakGrafiek(geschiedenis) {
   const rondes = geschiedenis
     .map((item) => ({ item, tempo: berekenTempo([item]) }))

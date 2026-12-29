@@ -126,7 +126,7 @@ const velden = {
 
 const FOUT_GETAL = "Vul een getal van 0 of meer in";
 const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
-const GEEN_TEMPO = "Nog geen tempo: er is nog geen ronde met werktijd.";
+const GEEN_TEMPO = "Nog geen tempo: er is nog geen ronde van minstens 5 minuten.";
 
 let straten = haalStratenOp();
 

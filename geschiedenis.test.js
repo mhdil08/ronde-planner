@@ -142,6 +142,34 @@ test("tempo met samen 0 werktijd: null", () => {
   assert.strictEqual(berekenTempo(geschiedenis), null);
 });
 
+// Werktijd in uren uit een aantal seconden
+function seconden(aantal) {
+  return aantal / 3600;
+}
+
+test("tempo: een ronde van 7 seconden telt niet mee", () => {
+  // Anders 600 huizen in 7 seconden: 308571 huizen per uur
+  assert.strictEqual(berekenTempo([item({ gedaneHuizen: 600, werktijd: seconden(7) })]), null);
+});
+
+test("tempo: een ronde van 4 min 59 s telt niet mee", () => {
+  assert.strictEqual(berekenTempo([item({ gedaneHuizen: 600, werktijd: seconden(299) })]), null);
+});
+
+test("tempo: een ronde van precies 5 minuten telt wel mee", () => {
+  // 600 huizen in 5 minuten: 7200 huizen per uur
+  assert.strictEqual(berekenTempo([item({ gedaneHuizen: 600, werktijd: seconden(300) })]), 7200);
+});
+
+test("tempo: een korte ronde samen met een ronde van 4 uur telt niet mee", () => {
+  const geschiedenis = [
+    item({ gedaneHuizen: 600, werktijd: seconden(7) }),
+    item({ gedaneHuizen: 600, werktijd: 4 })
+  ];
+  // Alleen de ronde van 4 uur: 600 / 4
+  assert.strictEqual(berekenTempo(geschiedenis), 150);
+});
+
 test("voegToe zet de nieuwe ronde vooraan en verandert de oude lijst niet", () => {
   const oud = [item({ id: 1, datum: 1 })];
   const nieuw = voegToe(oud, item({ id: 2, datum: 2 }));
@@ -255,8 +283,18 @@ test("een ronde zonder werktijd staat niet in de grafiek", () => {
   ];
   const grafiek = maakGrafiek(geschiedenis);
   assert.deepStrictEqual(grafiek.staven.map((staaf) => staaf.datum), ["01/01", "03/01"]);
-  // 500 huizen zonder werktijd tellen wel mee in het gemiddelde: 1000 / 5
-  assert.strictEqual(grafiek.gemiddelde.tempo, 200);
+  // De ronde zonder werktijd telt niet mee, haar 500 huizen ook niet: 500 / 5
+  assert.strictEqual(grafiek.gemiddelde.tempo, 100);
+});
+
+test("een ronde korter dan 5 minuten staat niet in de grafiek", () => {
+  const geschiedenis = [
+    rondeOpDag(2, { gedaneHuizen: 600, werktijd: seconden(7) }),
+    rondeOpDag(1, { gedaneHuizen: 600, werktijd: 4 })
+  ];
+  const grafiek = maakGrafiek(geschiedenis);
+  assert.deepStrictEqual(grafiek.staven.map((staaf) => staaf.datum), ["01/01"]);
+  assert.deepStrictEqual(grafiek.gemiddelde, { tempo: 150, hoogte: 100 });
 });
 
 test("tempo 0: een staaf met hoogte 0, wel het getal 0 en de datum", () => {

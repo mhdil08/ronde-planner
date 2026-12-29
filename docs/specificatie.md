@@ -262,6 +262,13 @@ Bovenaan staat het gemiddelde tempo in huizen per uur:
 
 tempo = alle gedane huizen samen / alle werktijd samen
 
+Alleen rondes van minstens 5 minuten werktijd tellen mee, en dus ook alleen
+hun huizen. Precies 5 minuten telt wel mee. De app vergelijkt in hele
+milliseconden: Math.round(uren * 3600000) >= 300000. Een kortere ronde blijft
+wel in de geschiedenis staan. Zonder die regel geeft een ronde van
+7 seconden met 600 huizen 308571 huizen per uur, en dan past in de planning
+altijd alles.
+
 Afronden: naar beneden op een heel getal. De werktijd wordt eerst afgerond
 op hele milliseconden. Anders geeft 110 huizen in 1,1 uur 99,99999999999999
 en dus 99 in plaats van 100.
@@ -272,8 +279,12 @@ tempo = Math.floor(huizen * 3600000 / Math.round(uren * 3600000))
 |---|---|
 | 600 huizen in 4 uur, 400 in 3 uur, 540 in 5 uur | 1540 / 12 = 128,33: "Gemiddeld tempo: 128 huizen per uur" |
 | 110 huizen in 1,1 uur | "Gemiddeld tempo: 100 huizen per uur" |
-| geen rondes | "Nog geen tempo: er is nog geen ronde met werktijd." |
-| rondes met samen 0 werktijd | "Nog geen tempo: er is nog geen ronde met werktijd." |
+| 600 huizen in 7 seconden | "Nog geen tempo: er is nog geen ronde van minstens 5 minuten." |
+| 600 huizen in 4 min 59 s | "Nog geen tempo: er is nog geen ronde van minstens 5 minuten." |
+| 600 huizen in precies 5 minuten | "Gemiddeld tempo: 7200 huizen per uur" |
+| 600 huizen in 7 seconden en 600 in 4 uur | alleen de ronde van 4 uur telt: 600 / 4 = "Gemiddeld tempo: 150 huizen per uur" |
+| geen rondes | "Nog geen tempo: er is nog geen ronde van minstens 5 minuten." |
+| rondes met samen 0 werktijd | "Nog geen tempo: er is nog geen ronde van minstens 5 minuten." |
 
 ### Voorbeeldrondes
 
@@ -326,8 +337,8 @@ De hoogte rekent met het afgeronde tempo: 133 / 150 is 88,7 %.
 
 | Situatie | Resultaat |
 |---|---|
-| Geen rondes, of geen enkele ronde met werktijd | geen grafiek en geen titel |
-| Een ronde zonder werktijd | staat niet in de grafiek, telt wel mee in het gemiddelde (met 0 uur) |
+| Geen rondes, of geen enkele ronde van minstens 5 minuten | geen grafiek en geen titel |
+| Een ronde van minder dan 5 minuten, ook zonder werktijd | staat niet in de grafiek en telt niet mee in het gemiddelde, ook haar huizen niet. Bv. 300 huizen in 3 uur, 500 in 0 uur en 200 in 2 uur: 500 / 5 = 100 |
 | Tempo 0 | geen staaf, wel het getal 0 en de datum |
 | Alle tempo's 0 | alle hoogtes 0, de lijn op de bodem, geen deling door 0 |
 | Meer dan 8 rondes | alleen de laatste 8, het gemiddelde blijft dat van alle rondes (de lijn kan dan boven alle staven liggen) |
