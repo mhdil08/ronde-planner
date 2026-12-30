@@ -942,6 +942,11 @@ h2:focus-visible {
   display: none;
 }
 
+/* "Je gegevens worden niet bewaard": bovenaan, boven het scherm */
+.opslag-melding {
+  margin-bottom: 16px;
+}
+
 /* --- Laptop: vanaf 800px --- */
 
 @media (min-width: 800px) {

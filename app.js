@@ -19,7 +19,8 @@ import {
   bewaarGeschiedenis,
   haalGeschiedenisOp,
   bewaarPlanning,
-  haalPlanningOp
+  haalPlanningOp,
+  bijOpslagFout
 } from "./opslag.js";
 import {
   startRonde,
@@ -115,6 +116,7 @@ const veldDagUren = document.getElementById("veld-dag-uren");
 const knopDagAnnuleer = document.getElementById("knop-dag-annuleer");
 const vakPastNiet = document.getElementById("vak-past-niet");
 const lijstPastNiet = document.getElementById("lijst-past-niet");
+const opslagMelding = document.getElementById("opslag-melding");
 
 // De vier velden van Resultaat, met dezelfde namen als in de opslag
 const velden = {
@@ -127,6 +129,16 @@ const velden = {
 const FOUT_GETAL = "Vul een getal van 0 of meer in";
 const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
 const GEEN_TEMPO = "Nog geen tempo: er is nog geen ronde van minstens 5 minuten.";
+const FOUT_OPSLAG = "Je gegevens worden niet bewaard in deze browser.";
+
+// Lukt lezen of bewaren niet, dan werkt de app verder in het geheugen.
+// De melding verschijnt hoogstens één keer en blijft tot de pagina herlaadt.
+// Vóór het eerste lezen, zodat ook een fout bij het laden gemeld wordt.
+bijOpslagFout(() => {
+  if (opslagMelding.textContent === "") {
+    opslagMelding.textContent = FOUT_OPSLAG;
+  }
+});
 
 let straten = haalStratenOp();
 

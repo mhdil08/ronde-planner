@@ -304,7 +304,9 @@ Samen geeft dat het tempo 128 huizen per uur.
   voorbeeldrondes. Zo vervalsen ze zijn tempo niet.
 - Verwijdert de gebruiker alle rondes, dan blijft de lijst leeg, ook na
   het herladen. De voorbeeldrondes komen niet terug.
-- Zijn de bewaarde gegevens kapot, dan komen de voorbeeldrondes terug.
+- Is de bewaarde geschiedenis geen geldige lijst, dan komen de
+  voorbeeldrondes terug. Een kapotte ronde in de lijst valt weg, de andere
+  blijven (zie Bewaren in de browser).
 
 ### Grafiek: huizen per uur
 
@@ -400,7 +402,8 @@ Bron: Digitaal Vlaanderen. Twee gratis diensten, zonder API key:
 Terwijl de gebruiker de naam van de straat typt, toont de app maximaal
 5 suggesties onder het veld, met "Bron: Digitaal Vlaanderen" eronder.
 
-- Zoeken begint pas vanaf 3 letters (spaties tellen niet mee) en 300 ms
+- Zoeken begint pas vanaf 3 letters (spaties vooraan en achteraan tellen
+  niet mee) en 300 ms
   na de laatste toets.
 - Een oud antwoord dat later binnenkomt, overschrijft een nieuwer antwoord
   niet.
@@ -563,6 +566,45 @@ Er komt geen planning, alleen een duidelijke tekst bovenaan:
 | Geen deadline | "Kies een deadline" |
 | Geen tempo | "Vul een tempo in" |
 | Geen dag tussen vandaag en de deadline (ook als de deadline voor vandaag ligt) | "Geen dag tussen vandaag en de deadline" |
+
+
+
+## Bewaren in de browser
+
+De app bewaart de straten, de ronde, de vier velden van Resultaat, de
+geschiedenis en de invoer van de planning in de browser (localStorage).
+
+### Lezen of bewaren lukt niet
+
+Bv. de browser blokkeert de opslag, of de opslag is vol.
+
+- De app werkt verder met wat ze in het geheugen heeft. Geen enkele knop
+  stopt met werken.
+- Bovenaan staat "Je gegevens worden niet bewaard in deze browser." De
+  melding verschijnt hoogstens één keer (role="alert") en blijft staan tot
+  de pagina herlaadt.
+- Lukt het lezen niet, dan begint de app zoals bij het eerste gebruik.
+
+### Kapotte gegevens
+
+| Bewaard | Resultaat |
+|---|---|
+| straten of geschiedenis: geen geldige lijst | de voorbeeldstraten of de voorbeeldrondes |
+| een kapotte straat of ronde in de lijst | die valt weg, de andere blijven |
+| alleen kapotte straten of rondes | een lege lijst, geen voorbeelden |
+| een ronde met een kapotte pauze | geen ronde |
+| een kapotte dag in de planning | die valt weg, de andere blijven |
+
+- Een geldige straat heeft een getal als id en volgt de regels van
+  Straten: een naam en een gemeente die niet leeg zijn, en een geheel
+  aantal huizen van 1 of meer.
+- Een geldige ronde in de geschiedenis: id, datum en werktijd zijn
+  getallen, de werktijd is 0 of meer. Gedane huizen en totaal huizen zijn
+  gehele getallen van 0 of meer. Kilometers, verbruik, prijs per liter en
+  loon zijn een getal van 0 of meer, of leeg (niet ingevuld). De gemiste
+  straten mogen ontbreken: zo'n ronde blijft.
+- Een geldige pauze heeft een begin. Het einde is een tijdstip, of leeg
+  als de pauze nog loopt.
 
 
 
