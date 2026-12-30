@@ -11,10 +11,15 @@ gedaan, de benzinekost en de verdienste per uur.
 - README.md: doel, starten, testen en de kaart van alle bestanden
 - docs/specificatie.md: de regels, met voorbeelden en edge cases
 - docs/beslissingen/: waarom iets zo gekozen is
+- index.html en style.css: de structuur en de opmaak van alle schermen
+- app.js: start de app en geeft de schermen de functies van navigatie.js
 - scherm-*.js, navigatie.js, straat-zoeken.js: het scherm
+- gedeeld.js: kleine functies voor meerdere schermen, bv. elementen maken
+- gegevens.js: de gegevens van de app in het geheugen (`toestand`)
 - berekeningen.js, straten.js, ronde.js, geschiedenis.js, planning.js,
   zoeken.js: de regels, zonder scherm
 - opslag.js: bewaren in localStorage
+- *.test.js: de test van het bestand met dezelfde naam
 
 ## Commando's
 
@@ -30,8 +35,10 @@ gedaan, de benzinekost en de verdienste per uur.
 - De verwachte waarden in een test komen uit docs/specificatie.md.
 - Een fout oplossen: schrijf eerst een test die faalt.
 - Schermen importeren navigatie.js niet. app.js geeft de functies mee.
-- Reken met tijd in hele milliseconden of minuten, niet met kommagetallen
-  in uren. Anders wordt 100 soms 99.
+- De werktijd wordt in uren bewaard, als kommagetal. Rond eerst af naar
+  hele milliseconden (Math.round(uren * 3600000)) of hele minuten
+  (Math.round(uren * 60)), en rond pas daarna verder af of vergelijk pas
+  dan. Anders wordt 100 soms 99.
 - Toon tekst van de gebruiker met textContent, nooit met innerHTML.
 - Kleuren staan alleen als variabele in :root van style.css.
 - Test het scherm ook op 320px breed.

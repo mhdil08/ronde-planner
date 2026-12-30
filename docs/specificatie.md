@@ -18,7 +18,8 @@ als alle huizen gedaan zijn.
 
 Waarom een melding bij 0 huizen:
 
-Omdat zonder straten is er nog geen ronde, dus een percentage is niet logisch. In JavaScript geeft 0 / 0 ook NaN.
+Zonder straten is er nog geen ronde, dus heeft een percentage geen zin.
+Bovendien geeft 0 / 0 in JavaScript NaN.
 
 
 
@@ -243,7 +244,7 @@ Klikt de gebruiker in Resultaat op "Nieuwe ronde", dan bewaart de app de
 ronde eerst in de geschiedenis. Ze bewaart alleen de basisgegevens:
 
 - datum: de dag van de start
-- werktijd
+- werktijd, in uren (een kommagetal, bv. 1,5)
 - gedane huizen en totaal huizen
 - de namen van de gemiste straten
 - kilometers, verbruik, prijs per liter en loon (het verdiende bedrag)
@@ -390,6 +391,12 @@ Voorbeeldgemeente: Kerkstraat 120, Molenweg 200, Lindelaan 220 en
 Parkstraat 60 huizen. Samen zijn dat 600 huizen. Verwijdert de gebruiker
 alle straten, dan blijft de lijst leeg.
 
+Bovenaan Mijn ronde staat een overzicht met het aantal straten en huizen,
+bv. "4 straten · 600 huizen" of "1 straat · 1 huis".
+
+Verwijderen vraagt eerst "Kerkstraat (Voorbeeldgemeente) verwijderen?".
+Staat die straat open in het formulier, dan gaat het formulier dicht.
+
 
 
 ## Straat zoeken
@@ -400,7 +407,8 @@ Bron: Digitaal Vlaanderen. Twee gratis diensten, zonder API key:
 - totaal-aantal geeft het aantal adressen in een straat, bv. `{"aantal":117}`
 
 Terwijl de gebruiker de naam van de straat typt, toont de app maximaal
-5 suggesties onder het veld, met "Bron: Digitaal Vlaanderen" eronder.
+5 suggesties onder het veld, met "Bron: Digitaal Vlaanderen" eronder. Ze
+vraagt er 5 aan de dienst.
 
 - Zoeken begint pas vanaf 3 letters (spaties vooraan en achteraan tellen
   niet mee) en 300 ms
@@ -421,6 +429,7 @@ Kiest de gebruiker een suggestie, met een klik of met de pijltjes en Enter:
 2. "Aantal huizen" wordt leeg gemaakt, zodat bij het wijzigen het aantal
    van de oude straat niet blijft staan.
 3. De app vraagt het aantal adressen op en zet het als voorstel in het veld.
+   Tijdens het ophalen staat onder het veld "Aantal adressen ophalen…".
 
 | Antwoord van totaal-aantal | Resultaat |
 |---|---|
@@ -428,6 +437,7 @@ Kiest de gebruiker een suggestie, met een klik of met de pijltjes en Enter:
 | 0 | veld blijft leeg, uitleg: "Geen aantal gevonden. Vul het aantal huizen zelf in." |
 | geen internet of een fout | veld blijft leeg, uitleg: "Geen aantal gevonden. Vul het aantal huizen zelf in." |
 
+- Bij 1 staat er "1 adres" in plaats van "1 adressen".
 - Het aantal is een voorstel: de gebruiker kan het altijd aanpassen.
 - Typt de gebruiker zelf een aantal na het kiezen van een suggestie, dan
   overschrijft het voorstel dat getal nooit.
@@ -438,6 +448,7 @@ Kiest de gebruiker een suggestie, met een klik of met de pijltjes en Enter:
 - Toetsenbord: pijl omlaag en omhoog lopen door de suggesties, Enter neemt
   de actieve suggestie over (en bewaart het formulier dan niet), Escape
   sluit de lijst.
+- Het veld van de naam verlaten sluit de lijst ook.
 - Tekst van de dienst komt altijd met textContent op het scherm.
 
 
@@ -466,11 +477,15 @@ De gebruiker kan het aanpassen. Onder het veld staat waar het vandaan komt:
 - Een zelf ingevuld tempo wint, ook als de geschiedenis later een ander
   tempo geeft.
 - Maakt de gebruiker het veld leeg, dan neemt de app weer het tempo uit de
-  geschiedenis.
+  geschiedenis. Verlaat hij het lege veld, dan staat dat tempo er weer in,
+  of blijft het leeg als er geen is.
 - Is er geen tempo in de geschiedenis of is het 0, dan vult de gebruiker
   het zelf in.
 - Een tempo is een geheel getal van 1 of meer. Anders: "Vul een geheel
   tempo van 1 of meer in".
+- Bij een ongeldig eigen tempo, bv. 0, staan onder het veld "Zelf
+  ingevuld" en die melding. Er komt geen planning: bovenaan staat dan
+  "Vul een tempo in", zoals bij "Geen tempo" in de Edge cases.
 
 ### Regels
 
@@ -526,10 +541,20 @@ Geschatte tijd zonder gemiste straten: dag 1 is 220 huizen, dus 104 minuten
 - Bovenaan: "Alles past in de planning", of hoeveel huizen niet passen,
   bv. "200 huizen passen niet in de planning" of "1 huis past niet in de
   planning".
-- Per dag, op datum: de datum, de uren, de straten, het aantal huizen en de
-  geschatte tijd. Bij een gemiste straat staat "Vorige keer gemist".
+- Per dag, op datum: de datum, de uren (bv. "3 uur" of "2,5 uur"), de
+  straten, het aantal huizen en de geschatte tijd. Bij een gemiste straat
+  staat "Vorige keer gemist".
 - Geschatte tijd in uren en minuten, bv. "1 u 44 min". Onder een uur alleen
   de minuten, bv. "44 min".
+
+| Minuten | Op het scherm |
+|---|---|
+| 104 | 1 u 44 min |
+| 44 | 44 min |
+| 60 | 1 u 0 min |
+| 120 | 2 u 0 min |
+| 0 (een dag zonder straten) | 0 min |
+
 - Een dag die niet meetelt, blijft zichtbaar met de reden: "Telt niet mee:
   voor vandaag" of "Telt niet mee: na de deadline".
 - Onderaan "Past niet in de planning" met de straten die nergens passen.
@@ -544,6 +569,9 @@ Dagen toevoegen, wijzigen en verwijderen:
 | 24 uur | dag wordt bewaard |
 | Een datum die al in de planning staat | melding: "Deze datum staat al in de planning" |
 | Verwijderen | vraagt eerst "Dag van 30/12/2026 verwijderen?" |
+
+Na Bewaar en na het verwijderen van een dag gaat de focus naar de knop
+"Dag toevoegen".
 
 ### Bewaren
 
