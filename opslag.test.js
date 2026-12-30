@@ -215,6 +215,60 @@ test("planning: een kapotte dag valt weg, de andere blijven", () => {
   assert.deepStrictEqual(opslag.haalPlanningOp(VANDAAG, plaats), { ...invoer, dagen: [goed] });
 });
 
+test("planning: een bewaarde dag volgt de regels van het formulier", () => {
+  const goed = { id: 1, datum: "2027-01-04", uren: 2.5 };
+  const vierentwintig = { id: 5, datum: "2027-01-08", uren: 24 };
+  const invoer = {
+    dagen: [
+      goed,
+      { id: 2, datum: "2027-01-05", uren: 0 },
+      { id: 3, datum: "2027-01-06", uren: -1 },
+      { id: 4, datum: "2027-01-07", uren: 30 },
+      vierentwintig
+    ],
+    deadline: "2027-01-08",
+    tempo: ""
+  };
+  const plaats = namaakOpslag({ [SLEUTEL_PLANNING]: JSON.stringify(invoer) });
+  assert.deepStrictEqual(
+    opslag.haalPlanningOp(VANDAAG, plaats),
+    { ...invoer, dagen: [goed, vierentwintig] }
+  );
+});
+
+test("planning: bij een dubbele datum blijft de eerste dag", () => {
+  const eerste = { id: 1, datum: "2027-01-04", uren: 2.5 };
+  const ander = { id: 3, datum: "2027-01-05", uren: 3 };
+  const invoer = {
+    dagen: [eerste, { id: 2, datum: "2027-01-04", uren: 4 }, ander],
+    deadline: "2027-01-05",
+    tempo: ""
+  };
+  const plaats = namaakOpslag({ [SLEUTEL_PLANNING]: JSON.stringify(invoer) });
+  assert.deepStrictEqual(
+    opslag.haalPlanningOp(VANDAAG, plaats),
+    { ...invoer, dagen: [eerste, ander] }
+  );
+});
+
+test("planning: een deadline met een foute vorm wordt leeg", () => {
+  for (const deadline of ["05/01/2027", "morgen", "2027-1-5"]) {
+    const invoer = { dagen: [], deadline, tempo: "" };
+    const plaats = namaakOpslag({ [SLEUTEL_PLANNING]: JSON.stringify(invoer) });
+    assert.deepStrictEqual(
+      opslag.haalPlanningOp(VANDAAG, plaats),
+      { ...invoer, deadline: "" },
+      deadline
+    );
+  }
+});
+
+test("planning: een lege deadline blijft leeg", () => {
+  const invoer = { dagen: [], deadline: "", tempo: "" };
+  const plaats = namaakOpslag({ [SLEUTEL_PLANNING]: JSON.stringify(invoer) });
+  assert.deepStrictEqual(opslag.haalPlanningOp(VANDAAG, plaats), invoer);
+});
+
 test("planning: kapotte tekst geeft de standaardplanning", () => {
   for (const tekst of ["{kapot", "{}", JSON.stringify({ dagen: [], tempo: "" })]) {
     const plaats = namaakOpslag({ [SLEUTEL_PLANNING]: tekst });

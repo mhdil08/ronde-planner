@@ -1,9 +1,11 @@
 // Het scherm Geschiedenis: het gemiddelde tempo, de grafiek "Huizen per
 // uur" en de bewaarde rondes, met een knop om een ronde te verwijderen.
-// Gebruikt gegevens.js, gedeeld.js, opslag.js, ronde.js en geschiedenis.js.
+// Gebruikt gegevens.js, gedeeld.js, opslag.js, berekeningen.js, ronde.js en
+// geschiedenis.js.
 import { toestand } from "./gegevens.js";
 import { maakElement, maakRij, tekstBedrag, tekstHuizen } from "./gedeeld.js";
 import { bewaarGeschiedenis } from "./opslag.js";
+import { tekstPerUur } from "./berekeningen.js";
 import { toonTijd } from "./ronde.js";
 import {
   berekenUitkomst,
@@ -21,7 +23,6 @@ export const grafiek = document.getElementById("grafiek");
 const lijstStaven = document.getElementById("staven");
 const gemiddeldeLijn = document.getElementById("gemiddelde-lijn");
 
-export const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
 const GEEN_TEMPO = "Nog geen tempo: er is nog geen ronde van minstens 5 minuten.";
 
 // Nieuwe lijst bewaren. Het scherm wordt getekend als het opent.
@@ -47,7 +48,7 @@ function maakRondeKaart(item) {
     maakRij("Werktijd", toonTijd(item.werktijd)),
     maakRij("Percentage gedaan", uitkomst.percentage === null ? "–" : `${uitkomst.percentage} %`),
     maakRij("Netto winst", tekstBedrag(uitkomst.nettoWinst)),
-    maakRij("Per uur", item.werktijd <= 0 ? FOUT_WERKTIJD : tekstBedrag(uitkomst.perUur))
+    maakRij("Per uur", tekstPerUur(uitkomst.nettoWinst, item.werktijd))
   );
 
   const knopVerwijder = maakElement("button", "knop knop-klein knop-verwijder", "Verwijder");

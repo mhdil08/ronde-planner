@@ -25,7 +25,8 @@ export const REDEN_NA_DEADLINE = "Telt niet mee: na de deadline";
 export const BRON_GESCHIEDENIS = "Uit je geschiedenis";
 export const BRON_ZELF = "Zelf ingevuld";
 
-const DATUM_VORM = /^\d{4}-\d{2}-\d{2}$/;
+// De vorm van een datum: "JJJJ-MM-DD"
+export const DATUM_VORM = /^\d{4}-\d{2}-\d{2}$/;
 
 // --- Datums ---
 

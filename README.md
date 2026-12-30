@@ -68,7 +68,7 @@ getest.
 | straat-zoeken.js | suggesties in het straatformulier | gedeeld.js, zoeken.js |
 | scherm-onderweg.js | vinkjes, de ronde weg, teller, Pauze en Finish | gegevens.js, gedeeld.js, opslag.js, straten.js, berekeningen.js, ronde.js |
 | scherm-resultaat.js | gemiste straten, kosten, knop Nieuwe ronde | gegevens.js, gedeeld.js, opslag.js, berekeningen.js, ronde.js, geschiedenis.js, scherm-geschiedenis.js, scherm-onderweg.js |
-| scherm-geschiedenis.js | gemiddeld tempo, grafiek, bewaarde rondes | gegevens.js, gedeeld.js, opslag.js, ronde.js, geschiedenis.js |
+| scherm-geschiedenis.js | gemiddeld tempo, grafiek, bewaarde rondes | gegevens.js, gedeeld.js, opslag.js, berekeningen.js, ronde.js, geschiedenis.js |
 | scherm-planning.js | dagen, tempo, deadline en de planning tonen | gegevens.js, gedeeld.js, opslag.js, geschiedenis.js, planning.js |
 | gedeeld.js | kleine functies voor meerdere schermen | berekeningen.js |
 | gegevens.js | de gegevens van de app in het geheugen (`toestand`) | – |

@@ -6,10 +6,10 @@
 import { toestand } from "./gegevens.js";
 import { maakElement, tekstHuizen, tekstBedrag } from "./gedeeld.js";
 import { bewaarInvoer } from "./opslag.js";
-import { berekenBenzinekost, berekenNettoWinst, berekenPerUur } from "./berekeningen.js";
+import { berekenBenzinekost, berekenNettoWinst, tekstPerUur } from "./berekeningen.js";
 import { werktijdTotNu, gemisteStraten } from "./ronde.js";
 import { maakGeschiedenisRonde, voegToe } from "./geschiedenis.js";
-import { FOUT_WERKTIJD, vervangGeschiedenis } from "./scherm-geschiedenis.js";
+import { vervangGeschiedenis } from "./scherm-geschiedenis.js";
 import { vervangRonde, toonLijstOnderweg } from "./scherm-onderweg.js";
 
 export const resultaatPercentage = document.getElementById("resultaat-percentage");
@@ -65,9 +65,7 @@ export function toonKosten() {
 
   resultaatBenzinekost.textContent = tekstBedrag(benzinekost);
   resultaatNettoWinst.textContent = tekstBedrag(nettoWinst);
-  resultaatPerUur.textContent = werktijd <= 0
-    ? FOUT_WERKTIJD
-    : tekstBedrag(berekenPerUur(nettoWinst, werktijd));
+  resultaatPerUur.textContent = tekstPerUur(nettoWinst, werktijd);
 }
 
 // De tekst van de vier velden, om te bewaren

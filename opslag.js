@@ -8,7 +8,7 @@
 // bijOpslagFout.
 import { voorbeeldStraten, controleerStraat } from "./straten.js";
 import { voorbeeldGeschiedenis } from "./geschiedenis.js";
-import { standaardPlanning } from "./planning.js";
+import { standaardPlanning, controleerDag, DATUM_VORM } from "./planning.js";
 
 const SLEUTEL = "rondePlanner.straten";
 const SLEUTEL_RONDE = "rondePlanner.ronde";
@@ -225,15 +225,17 @@ export function haalPlanningOp(vandaag, opslag = browserOpslag()) {
     typeof bewaard.deadline === "string" &&
     typeof bewaard.tempo === "string"
   ) {
-    // Een kapotte dag valt weg, de andere blijven
-    const dagen = bewaard.dagen.filter((dag) =>
-      dag !== null &&
-      Number.isFinite(dag.id) &&
-      typeof dag.datum === "string" &&
-      /^\d{4}-\d{2}-\d{2}$/.test(dag.datum) &&
-      Number.isFinite(dag.uren)
-    );
-    return { dagen, deadline: bewaard.deadline, tempo: bewaard.tempo };
+    // Een kapotte dag valt weg, de andere blijven. Een dag volgt dezelfde
+    // regels als in het formulier. Bij een dubbele datum blijft de eerste.
+    const dagen = [];
+    for (const dag of bewaard.dagen) {
+      if (dag !== null && Number.isFinite(dag.id) && controleerDag(dagen, dag, null) === null) {
+        dagen.push(dag);
+      }
+    }
+    // Een deadline met een foute vorm wordt leeg: dan "Kies een deadline"
+    const deadline = DATUM_VORM.test(bewaard.deadline) ? bewaard.deadline : "";
+    return { dagen, deadline, tempo: bewaard.tempo };
   }
   return { ...standaardPlanning(vandaag), tempo: "" };
 }

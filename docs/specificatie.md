@@ -594,6 +594,8 @@ Bv. de browser blokkeert de opslag, of de opslag is vol.
 | alleen kapotte straten of rondes | een lege lijst, geen voorbeelden |
 | een ronde met een kapotte pauze | geen ronde |
 | een kapotte dag in de planning | die valt weg, de andere blijven |
+| twee dagen met dezelfde datum | de eerste blijft, de andere valt weg |
+| een deadline met een foute vorm | de deadline wordt leeg: "Kies een deadline" |
 
 - Een geldige straat heeft een getal als id en volgt de regels van
   Straten: een naam en een gemeente die niet leeg zijn, en een geheel
@@ -605,6 +607,12 @@ Bv. de browser blokkeert de opslag, of de opslag is vol.
   straten mogen ontbreken: zo'n ronde blijft.
 - Een geldige pauze heeft een begin. Het einde is een tijdstip, of leeg
   als de pauze nog loopt.
+- Een geldige dag in de planning heeft een getal als id en volgt dezelfde
+  regels als het formulier (zie Dagen toevoegen, wijzigen en verwijderen):
+  een datum als JJJJ-MM-DD en een aantal uren van meer dan 0 en hoogstens
+  24. Bv. een bewaarde dag met 0, -1 of 30 uur valt weg, een dag met 24 uur
+  blijft.
+- Een geldige deadline is een datum als JJJJ-MM-DD, of leeg.
 
 ### Twee tabbladen
 

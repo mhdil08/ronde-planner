@@ -43,6 +43,19 @@ export function berekenPerUur(nettoWinst, werktijdInUren) {
   return nettoWinst / werktijdInUren;
 }
 
+export const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
+
+// Regel 4: de tekst bij "Per uur", zoals in Resultaat en Geschiedenis.
+// Werktijd 0: de melding, ook zonder netto winst. Geen netto winst: "–".
+// Anders het bedrag, bv. "€ 19,46".
+export function tekstPerUur(nettoWinst, werktijdInUren) {
+  if (werktijdInUren <= 0) {
+    return FOUT_WERKTIJD;
+  }
+  const perUur = berekenPerUur(nettoWinst, werktijdInUren);
+  return perUur === null ? "–" : toonBedrag(perUur);
+}
+
 // Toont een bedrag op het scherm: 2 cijfers na de komma, bv. "€ 77,84" of
 // bij verlies "€ -0,16". Een verlies dat afgerond 0 is, wordt "€ 0,00".
 export function toonBedrag(bedrag) {

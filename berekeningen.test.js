@@ -6,7 +6,8 @@ import {
   berekenNettoWinst,
   berekenWerktijd,
   berekenPerUur,
-  toonBedrag
+  toonBedrag,
+  tekstPerUur
 } from "./berekeningen.js";
 test("300 van 600 huizen is 50 %", () => {
   assert.strictEqual(berekenPercentage(300, 600), 50);
@@ -101,4 +102,24 @@ test("een heel klein verlies wordt € 0,00, niet € -0,00", () => {
 
 test("een rond bedrag krijgt twee nullen: € 80,00", () => {
   assert.strictEqual(toonBedrag(80), "€ 80,00");
+});
+
+test("per uur: 77,84 euro in 4 uur toont € 19,46", () => {
+  assert.strictEqual(tekstPerUur(77.84, 4), "€ 19,46");
+});
+
+test("per uur: 0,16 euro verlies in 4 uur toont € -0,04", () => {
+  assert.strictEqual(tekstPerUur(berekenNettoWinst(2, 2.16), 4), "€ -0,04");
+});
+
+test("per uur: zonder netto winst toont –", () => {
+  assert.strictEqual(tekstPerUur(null, 4), "–");
+});
+
+test("per uur: werktijd 0 toont de melding", () => {
+  assert.strictEqual(tekstPerUur(77.84, 0), "Nog geen werktijd gemeten");
+});
+
+test("per uur: werktijd 0 toont de melding, ook zonder netto winst", () => {
+  assert.strictEqual(tekstPerUur(null, 0), "Nog geen werktijd gemeten");
 });
