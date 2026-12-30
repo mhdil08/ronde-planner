@@ -5,8 +5,7 @@ import {
   berekenPercentage,
   berekenBenzinekost,
   berekenNettoWinst,
-  berekenPerUur,
-  toonBedrag
+  berekenPerUur
 } from "./berekeningen.js";
 import {
   bewaarStraten,
@@ -16,7 +15,6 @@ import {
   verwijderRonde,
   bewaarInvoer,
   haalInvoerOp,
-  bewaarGeschiedenis,
   haalGeschiedenisOp,
   bewaarPlanning,
   haalPlanningOp,
@@ -39,28 +37,24 @@ import {
   FOUT_GEEN_STRATEN
 } from "./ronde.js";
 import { maakZoeker, haalAantalAdressen, BRON } from "./zoeken.js";
+import { maakGeschiedenisRonde, voegToe } from "./geschiedenis.js";
+import { datumVan } from "./planning.js";
+import { toestand } from "./gegevens.js";
+import { maakElement, maakStraatInfo, tekstHuizen, tekstBedrag } from "./gedeeld.js";
 import {
-  maakGeschiedenisRonde,
-  berekenUitkomst,
-  berekenTempo,
-  voegToe,
-  verwijder,
-  nieuwsteEerst,
-  toonDatum,
-  maakGrafiek
-} from "./geschiedenis.js";
+  grafiek,
+  FOUT_WERKTIJD,
+  vervangGeschiedenis,
+  toonGeschiedenis
+} from "./scherm-geschiedenis.js";
 import {
-  datumVan,
-  toonDag,
-  voegDagToe,
-  wijzigDag,
-  verwijderDag,
-  kiesTempo,
-  gemisteNamen,
-  maakPlanning,
-  toonMinuten,
-  tekstSamenvatting
-} from "./planning.js";
+  veldTempo,
+  veldDeadline,
+  startPlanning,
+  toonPlanning,
+  zetTempoVeld,
+  sluitDagFormulier
+} from "./scherm-planning.js";
 
 const overzicht = document.getElementById("overzicht");
 const lijstMijnRonde = document.getElementById("lijst-mijn-ronde");
@@ -93,30 +87,9 @@ const resultaatBenzinekost = document.getElementById("resultaat-benzinekost");
 const resultaatNettoWinst = document.getElementById("resultaat-netto-winst");
 const resultaatPerUur = document.getElementById("resultaat-per-uur");
 const knopNieuweRonde = document.getElementById("knop-nieuwe-ronde");
-const titelGeschiedenis = document.getElementById("titel-geschiedenis");
-const tempo = document.getElementById("tempo");
-const lijstGeschiedenis = document.getElementById("lijst-geschiedenis");
-const grafiek = document.getElementById("grafiek");
-const lijstStaven = document.getElementById("staven");
-const gemiddeldeLijn = document.getElementById("gemiddelde-lijn");
 const navigatie = document.getElementById("navigatie");
 const navKnoppen = navigatie.querySelectorAll(".nav-knop");
 const inhoud = document.getElementById("inhoud");
-const planningSamenvatting = document.getElementById("planning-samenvatting");
-const veldTempo = document.getElementById("veld-tempo");
-const bronTempo = document.getElementById("bron-tempo");
-const meldingTempo = document.getElementById("melding-tempo");
-const veldDeadline = document.getElementById("veld-deadline");
-const lijstDagen = document.getElementById("lijst-dagen");
-const knopDagToevoegen = document.getElementById("knop-dag-toevoegen");
-const dagFormulier = document.getElementById("dag-formulier");
-const dagFormulierTitel = document.getElementById("dag-formulier-titel");
-const dagFoutmelding = document.getElementById("dag-foutmelding");
-const veldDagDatum = document.getElementById("veld-dag-datum");
-const veldDagUren = document.getElementById("veld-dag-uren");
-const knopDagAnnuleer = document.getElementById("knop-dag-annuleer");
-const vakPastNiet = document.getElementById("vak-past-niet");
-const lijstPastNiet = document.getElementById("lijst-past-niet");
 const opslagMelding = document.getElementById("opslag-melding");
 
 // De vier velden van Resultaat, met dezelfde namen als in de opslag
@@ -128,11 +101,8 @@ const velden = {
 };
 
 const FOUT_GETAL = "Vul een getal van 0 of meer in";
-const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
-const GEEN_TEMPO = "Nog geen tempo: er is nog geen ronde van minstens 5 minuten.";
 const FOUT_OPSLAG = "Je gegevens worden niet bewaard in deze browser.";
 const FOUT_STRAAT_WEG = "Deze straat is verwijderd in een ander tabblad.";
-const FOUT_DAG_WEG = "Deze dag is verwijderd in een ander tabblad.";
 
 // Lukt lezen of bewaren niet, dan werkt de app verder in het geheugen.
 // De melding verschijnt hoogstens één keer en blijft tot de pagina herlaadt.
@@ -143,13 +113,10 @@ bijOpslagFout(() => {
   }
 });
 
-let straten = haalStratenOp();
-
-// De bewaarde rondes. Zie geschiedenis.js voor de vorm.
-let geschiedenis = haalGeschiedenisOp();
-
-// null = geen ronde bezig. Zie ronde.js voor de vorm van een ronde.
-let ronde = haalRondeOp();
+// De gegevens lezen. Zie gegevens.js voor wat ze betekenen.
+toestand.straten = haalStratenOp();
+toestand.geschiedenis = haalGeschiedenisOp();
+toestand.ronde = haalRondeOp();
 
 // De interval ververst alleen het scherm, hij telt zelf geen tijd op
 let tellerInterval = null;
@@ -169,46 +136,19 @@ let aantalNummer = 0;
 // Dan overschrijft het voorstel dat getal nooit.
 let huizenZelfGetypt = false;
 
-// Maakt een element met een klasse en een tekst
-function maakElement(tag, klasse, tekst) {
-  const element = document.createElement(tag);
-  if (klasse) {
-    element.className = klasse;
-  }
-  if (tekst !== undefined) {
-    element.textContent = tekst;
-  }
-  return element;
-}
-
-// Naam bovenaan, gemeente eronder
-function maakStraatInfo(straat) {
-  const info = maakElement("span", "straat-info");
-  info.append(
-    maakElement("span", "straat-naam", straat.naam),
-    maakElement("span", "straat-gemeente", straat.gemeente)
-  );
-  return info;
-}
-
-// Geeft "1 huis" of bv. "120 huizen"
-function tekstHuizen(aantal) {
-  return `${aantal} ${aantal === 1 ? "huis" : "huizen"}`;
-}
-
 function toonOverzicht() {
-  const aantal = straten.length;
+  const aantal = toestand.straten.length;
   const woordStraten = aantal === 1 ? "straat" : "straten";
-  overzicht.textContent = `${aantal} ${woordStraten} · ${tekstHuizen(totaalHuizen(straten))}`;
+  overzicht.textContent = `${aantal} ${woordStraten} · ${tekstHuizen(totaalHuizen(toestand.straten))}`;
 }
 
 function toonLijstMijnRonde() {
   lijstMijnRonde.replaceChildren();
-  if (straten.length === 0) {
+  if (toestand.straten.length === 0) {
     lijstMijnRonde.append(maakElement("li", "lege-lijst", "Voeg eerst een straat toe"));
     return;
   }
-  for (const straat of straten) {
+  for (const straat of toestand.straten) {
     const rij = maakElement("li", "straat");
 
     const knopWijzig = maakElement("button", "knop knop-klein", "Wijzig");
@@ -234,14 +174,14 @@ function toonLijstMijnRonde() {
 // wie met het toetsenbord werkt zijn plaats.
 function toonLijstOnderweg() {
   lijstOnderweg.replaceChildren();
-  if (straten.length === 0) {
+  if (toestand.straten.length === 0) {
     lijstOnderweg.append(maakElement("li", "lege-lijst", "Voeg eerst een straat toe"));
     return;
   }
-  for (const straat of straten) {
+  for (const straat of toestand.straten) {
     const vinkje = document.createElement("input");
     vinkje.type = "checkbox";
-    vinkje.checked = ronde !== null && isKlaar(ronde, straat.id);
+    vinkje.checked = toestand.ronde !== null && isKlaar(toestand.ronde, straat.id);
     vinkje.addEventListener("change", () => vinkStraat(straat.id, vinkje.checked));
 
     const tikvak = maakElement("label", "tikvak");
@@ -265,8 +205,8 @@ function toonAlles() {
 
 // Nieuwe lijst bewaren en opnieuw tonen
 function vervangStraten(nieuweStraten) {
-  straten = nieuweStraten;
-  bewaarStraten(straten);
+  toestand.straten = nieuweStraten;
+  bewaarStraten(toestand.straten);
   startMelding.textContent = "";
   toonAlles();
 }
@@ -305,7 +245,7 @@ function toonFout(tekst) {
 
 function vraagVerwijderen(straat) {
   if (confirm(`${straat.naam} (${straat.gemeente}) verwijderen?`)) {
-    vervangStraten(verwijderStraat(straten, straat.id).straten);
+    vervangStraten(verwijderStraat(toestand.straten, straat.id).straten);
     if (teWijzigenId === straat.id) {
       sluitFormulier();
     }
@@ -315,7 +255,7 @@ function vraagVerwijderen(straat) {
 formulier.addEventListener("submit", (gebeurtenis) => {
   gebeurtenis.preventDefault();
   // Een ander tabblad verwijderde de straat: het formulier blijft open
-  if (teWijzigenId !== null && !straten.some((straat) => straat.id === teWijzigenId)) {
+  if (teWijzigenId !== null && !toestand.straten.some((straat) => straat.id === teWijzigenId)) {
     toonFout(FOUT_STRAAT_WEG);
     return;
   }
@@ -326,8 +266,8 @@ formulier.addEventListener("submit", (gebeurtenis) => {
     huizen: veldHuizen.value === "" ? NaN : Number(veldHuizen.value)
   };
   const resultaat = teWijzigenId === null
-    ? voegStraatToe(straten, gegevens)
-    : wijzigStraat(straten, teWijzigenId, gegevens);
+    ? voegStraatToe(toestand.straten, gegevens)
+    : wijzigStraat(toestand.straten, teWijzigenId, gegevens);
 
   if (resultaat.fout !== null) {
     toonFout(resultaat.fout);
@@ -341,7 +281,7 @@ formulier.addEventListener("submit", (gebeurtenis) => {
 // Startte een ander tabblad een ronde terwijl dit formulier open was, dan
 // nu pas naar Onderweg: zo ging de getypte tekst niet verloren
 function toonRondeVanAnderTabblad() {
-  if (ronde !== null && openScherm === "voorbereiden") {
+  if (toestand.ronde !== null && openScherm === "voorbereiden") {
     toonRonde();
   }
 }
@@ -546,12 +486,12 @@ inhoud.addEventListener("click", (gebeurtenis) => {
 }, true);
 
 function toonTeller() {
-  tellerTijd.textContent = toonTijd(werktijdTotNu(ronde, Date.now()));
+  tellerTijd.textContent = toonTijd(werktijdTotNu(toestand.ronde, Date.now()));
 }
 
 // Het percentage met regel 1, of null zonder huizen
 function huidigPercentage() {
-  return berekenPercentage(gedaneHuizen(ronde, straten), totaalHuizen(straten));
+  return berekenPercentage(gedaneHuizen(toestand.ronde, toestand.straten), totaalHuizen(toestand.straten));
 }
 
 // Geeft bv. "53 %". Zonder huizen de melding uit regel 1.
@@ -573,7 +513,7 @@ function toonPercentageOnderweg() {
 
 // Elke gemiste straat op een eigen regel, of "Geen"
 function toonGemisteStraten() {
-  const gemist = gemisteStraten(ronde, straten);
+  const gemist = gemisteStraten(toestand.ronde, toestand.straten);
   if (gemist.length === 0) {
     resultaatGemist.textContent = "Geen";
     return;
@@ -587,8 +527,8 @@ function toonGemisteStraten() {
 
 // Bewaart het vinkje en past alleen het percentage aan, de lijst blijft staan
 function vinkStraat(id, klaar) {
-  ronde = klaar ? vinkAan(ronde, id) : vinkUit(ronde, id);
-  bewaarRonde(ronde);
+  toestand.ronde = klaar ? vinkAan(toestand.ronde, id) : vinkUit(toestand.ronde, id);
+  bewaarRonde(toestand.ronde);
   toonPercentageOnderweg();
 }
 
@@ -597,12 +537,12 @@ function toonRonde() {
   clearInterval(tellerInterval);
   tellerInterval = null;
 
-  if (ronde === null) {
+  if (toestand.ronde === null) {
     toonScherm("voorbereiden");
     return;
   }
-  if (ronde.finish === null) {
-    knopPauze.textContent = isGepauzeerd(ronde) ? "Verder" : "Pauze";
+  if (toestand.ronde.finish === null) {
+    knopPauze.textContent = isGepauzeerd(toestand.ronde) ? "Verder" : "Pauze";
     // Voor het scherm zichtbaar wordt: dan rijdt de wagen niet vanaf 0
     toonPercentageOnderweg();
     toonTeller();
@@ -612,7 +552,7 @@ function toonRonde() {
   }
   resultaatPercentage.textContent = tekstPercentage();
   toonGemisteStraten();
-  resultaatWerktijd.textContent = toonTijd(werktijdTotNu(ronde, ronde.finish));
+  resultaatWerktijd.textContent = toonTijd(werktijdTotNu(toestand.ronde, toestand.ronde.finish));
   toonKosten();
   toonScherm("resultaat");
 }
@@ -626,11 +566,6 @@ function leesVeld(veld) {
   return getal;
 }
 
-// "–" als er (nog) geen bedrag is, anders bv. "€ 77,84"
-function tekstBedrag(bedrag) {
-  return bedrag === null ? "–" : toonBedrag(bedrag);
-}
-
 // Benzinekost, netto winst en per uur met de regels uit berekeningen.js
 function toonKosten() {
   const benzinekost = berekenBenzinekost(
@@ -639,7 +574,7 @@ function toonKosten() {
     leesVeld(velden.prijsPerLiter)
   );
   const nettoWinst = berekenNettoWinst(leesVeld(velden.verdiendBedrag), benzinekost);
-  const werktijd = werktijdTotNu(ronde, ronde.finish);
+  const werktijd = werktijdTotNu(toestand.ronde, toestand.ronde.finish);
 
   resultaatBenzinekost.textContent = tekstBedrag(benzinekost);
   resultaatNettoWinst.textContent = tekstBedrag(nettoWinst);
@@ -668,22 +603,22 @@ for (const veld of Object.values(velden)) {
 
 // Nieuwe ronde bewaren (of wissen bij null) en opnieuw tonen
 function vervangRonde(nieuweRonde) {
-  ronde = nieuweRonde;
-  if (ronde === null) {
+  toestand.ronde = nieuweRonde;
+  if (toestand.ronde === null) {
     verwijderRonde();
   } else {
-    bewaarRonde(ronde);
+    bewaarRonde(toestand.ronde);
   }
   toonRonde();
 }
 
 knopStart.addEventListener("click", () => {
   // Een ander tabblad startte al een ronde: die tonen, geen tweede beginnen
-  if (ronde !== null) {
+  if (toestand.ronde !== null) {
     toonRonde();
     return;
   }
-  const resultaat = startRonde(straten, Date.now());
+  const resultaat = startRonde(toestand.straten, Date.now());
   if (resultaat.fout !== null) {
     startMelding.textContent = resultaat.fout;
     return;
@@ -695,12 +630,12 @@ knopStart.addEventListener("click", () => {
 
 knopPauze.addEventListener("click", () => {
   const nu = Date.now();
-  vervangRonde(isGepauzeerd(ronde) ? hervatRonde(ronde, nu) : pauzeerRonde(ronde, nu));
+  vervangRonde(isGepauzeerd(toestand.ronde) ? hervatRonde(toestand.ronde, nu) : pauzeerRonde(toestand.ronde, nu));
 });
 
 knopFinish.addEventListener("click", () => {
   if (confirm("Ronde stoppen?")) {
-    vervangRonde(stopRonde(ronde, Date.now()));
+    vervangRonde(stopRonde(toestand.ronde, Date.now()));
   }
 });
 
@@ -709,8 +644,8 @@ knopFinish.addEventListener("click", () => {
 // velden blijven staan. Zonder gestopte ronde (bv. een dubbele klik) wordt
 // er niets bewaard.
 knopNieuweRonde.addEventListener("click", () => {
-  if (ronde !== null && ronde.finish !== null) {
-    vervangGeschiedenis(voegToe(geschiedenis, maakGeschiedenisRonde(ronde, straten, leesInvoer())));
+  if (toestand.ronde !== null && toestand.ronde.finish !== null) {
+    vervangGeschiedenis(voegToe(toestand.geschiedenis, maakGeschiedenisRonde(toestand.ronde, toestand.straten, leesInvoer())));
   }
   velden.kilometers.value = "";
   bewaarInvoer(leesInvoer());
@@ -719,108 +654,6 @@ knopNieuweRonde.addEventListener("click", () => {
 });
 
 // --- Geschiedenis ---
-
-// Nieuwe lijst bewaren. Het scherm wordt getekend als het opent.
-function vervangGeschiedenis(nieuweGeschiedenis) {
-  geschiedenis = nieuweGeschiedenis;
-  bewaarGeschiedenis(geschiedenis);
-}
-
-// Een rij met een label links en een waarde rechts, zoals in Resultaat
-function maakRij(label, waarde) {
-  const rij = maakElement("div", "rij");
-  rij.append(maakElement("dt", null, label), maakElement("dd", null, waarde));
-  return rij;
-}
-
-// Eén bewaarde ronde: datum, werktijd, percentage, netto winst en per uur.
-// Die drie laatste worden opnieuw berekend, ze zijn niet bewaard.
-function maakRondeKaart(item) {
-  const uitkomst = berekenUitkomst(item);
-  const datum = toonDatum(item.datum);
-
-  const kop = maakElement("div", "ronde-kop");
-  kop.append(maakElement("span", "ronde-datum", datum));
-  if (item.voorbeeld === true) {
-    kop.append(maakElement("span", "label-voorbeeld", "Voorbeeld"));
-  }
-
-  const gegevens = maakElement("dl", "resultaten");
-  gegevens.append(
-    maakRij("Werktijd", toonTijd(item.werktijd)),
-    maakRij("Percentage gedaan", uitkomst.percentage === null ? "–" : `${uitkomst.percentage} %`),
-    maakRij("Netto winst", tekstBedrag(uitkomst.nettoWinst)),
-    maakRij("Per uur", item.werktijd <= 0 ? FOUT_WERKTIJD : tekstBedrag(uitkomst.perUur))
-  );
-
-  const knopVerwijder = maakElement("button", "knop knop-klein knop-verwijder", "Verwijder");
-  knopVerwijder.type = "button";
-  // Er staan meerdere knoppen "Verwijder": zeg bij welke ronde deze hoort
-  knopVerwijder.setAttribute("aria-label", `Verwijder ronde van ${datum}`);
-  knopVerwijder.addEventListener("click", () => vraagRondeVerwijderen(item));
-
-  const kaart = maakElement("li", "ronde-kaart");
-  kaart.append(kop, gegevens, knopVerwijder);
-  return kaart;
-}
-
-// Eén ronde in de grafiek: het tempo boven de staaf, de datum eronder.
-// app.js zet alleen de hoogte in procent, de CSS doet de rest. Een
-// schermlezer leest alleen de zin, bv. "18/12: 150 huizen per uur".
-function maakStaaf(staaf) {
-  const getal = maakElement("span", "staaf-getal", String(staaf.tempo));
-  const balk = maakElement("span", "staaf");
-  balk.style.setProperty("--hoogte", `${staaf.hoogte}%`);
-  const vak = maakElement("span", "staaf-vak");
-  vak.append(getal, balk);
-  vak.setAttribute("aria-hidden", "true");
-  const datum = maakElement("span", "staaf-datum", staaf.datum);
-  datum.setAttribute("aria-hidden", "true");
-
-  const zin = `${staaf.datum}: ${tekstHuizen(staaf.tempo)} per uur`;
-  const kolom = maakElement("li", "staaf-kolom");
-  kolom.append(maakElement("span", "alleen-schermlezer", zin), vak, datum);
-  return kolom;
-}
-
-// De grafiek "Huizen per uur", met de titel weg als er geen grafiek is.
-// Altijd zonder groeien: dat gebeurt alleen bij het openen van het scherm
-// (zie openGeschiedenis), niet na het verwijderen van een ronde.
-function toonGrafiek() {
-  const gegevens = maakGrafiek(geschiedenis);
-  grafiek.classList.remove("groeit");
-  grafiek.hidden = gegevens === null;
-  if (gegevens === null) {
-    lijstStaven.replaceChildren();
-    return;
-  }
-  lijstStaven.replaceChildren(...gegevens.staven.map(maakStaaf));
-  gemiddeldeLijn.style.setProperty("--hoogte", `${gegevens.gemiddelde.hoogte}%`);
-}
-
-// Tempo bovenaan, de grafiek en de rondes eronder, nieuwste eerst
-function toonGeschiedenis() {
-  const huizenPerUur = berekenTempo(geschiedenis);
-  tempo.textContent = huizenPerUur === null
-    ? GEEN_TEMPO
-    : `Gemiddeld tempo: ${tekstHuizen(huizenPerUur)} per uur`;
-  toonGrafiek();
-
-  if (geschiedenis.length === 0) {
-    lijstGeschiedenis.replaceChildren(maakElement("li", "lege-lijst", "Nog geen rondes bewaard"));
-    return;
-  }
-  lijstGeschiedenis.replaceChildren(...nieuwsteEerst(geschiedenis).map(maakRondeKaart));
-}
-
-function vraagRondeVerwijderen(item) {
-  if (confirm(`Ronde van ${toonDatum(item.datum)} verwijderen?`)) {
-    vervangGeschiedenis(verwijder(geschiedenis, item.id));
-    toonGeschiedenis();
-    // De knop is weg: de focus naar de titel van het scherm
-    titelGeschiedenis.focus();
-  }
-}
 
 // Ook tijdens een ronde: de tijd loopt gewoon door
 function openGeschiedenis() {
@@ -832,202 +665,18 @@ function openGeschiedenis() {
 
 // --- Planning ---
 
-// Wat de gebruiker invult: { dagen, deadline, tempo }. Zie planning.js
-// voor de vorm van een dag. Meteen bewaren, zodat morgen en overmorgen
-// van het eerste gebruik niet verschuiven als de pagina later herlaadt.
-let planningInvoer = haalPlanningOp(datumVan(Date.now()));
-bewaarPlanning(planningInvoer);
-
-// null = een nieuwe dag toevoegen, een getal = die dag wijzigen
-let teWijzigenDagId = null;
-
-// Geeft bv. "2,5 uur"
-function tekstUren(uren) {
-  return `${String(uren).replace(".", ",")} uur`;
-}
-
-// Nieuwe invoer bewaren en de planning opnieuw berekenen
-function vervangPlanningInvoer(wijziging) {
-  planningInvoer = { ...planningInvoer, ...wijziging };
-  bewaarPlanning(planningInvoer);
-  toonPlanning();
-}
-
-// Zet het tempo in het veld: het zelf ingevulde, anders dat uit de
-// geschiedenis. Dat laatste wordt niet bewaard als eigen tempo.
-function zetTempoVeld() {
-  const uitGeschiedenis = berekenTempo(geschiedenis);
-  veldTempo.value = planningInvoer.tempo !== ""
-    ? planningInvoer.tempo
-    : uitGeschiedenis === null ? "" : String(uitGeschiedenis);
-}
-
-// Een straat in de planning, met "Vorige keer gemist" als dat zo is
-function maakPlanStraat(straat) {
-  const rij = maakElement("li", "straat");
-  rij.append(maakStraatInfo(straat));
-  if (straat.gemist) {
-    rij.append(maakElement("span", "label-gemist", "Vorige keer gemist"));
-  }
-  rij.append(maakElement("span", "straat-huizen", tekstHuizen(straat.huizen)));
-  return rij;
-}
-
-// Eén dag: datum en uren, dan de reden als hij niet meetelt, of de
-// straten, het aantal huizen en de geschatte tijd. Zonder planning (een
-// fout bovenaan) alleen datum, uren en reden.
-function maakDagKaart(dag, metPlanning) {
-  const datum = toonDag(dag.datum);
-
-  const kop = maakElement("div", "ronde-kop");
-  kop.append(maakElement("span", "ronde-datum", datum), maakElement("span", null, tekstUren(dag.uren)));
-
-  const kaart = maakElement("li", "ronde-kaart");
-  kaart.append(kop);
-
-  if (dag.reden !== null) {
-    kaart.append(maakElement("p", "dag-reden", dag.reden));
-  } else if (metPlanning) {
-    if (dag.straten.length > 0) {
-      const lijst = maakElement("ul", "straten");
-      lijst.append(...dag.straten.map(maakPlanStraat));
-      kaart.append(lijst);
-    }
-    const gegevens = maakElement("dl", "resultaten");
-    gegevens.append(
-      maakRij("Huizen", tekstHuizen(dag.huizen)),
-      maakRij("Geschatte tijd", toonMinuten(dag.minuten))
-    );
-    kaart.append(gegevens);
-  }
-
-  const knopWijzig = maakElement("button", "knop knop-klein", "Wijzig");
-  knopWijzig.type = "button";
-  // Er staan meerdere knoppen: zeg bij welke dag deze hoort
-  knopWijzig.setAttribute("aria-label", `Wijzig dag van ${datum}`);
-  knopWijzig.addEventListener("click", () => openDagFormulier(dag));
-
-  const knopVerwijder = maakElement("button", "knop knop-klein knop-verwijder", "Verwijder");
-  knopVerwijder.type = "button";
-  knopVerwijder.setAttribute("aria-label", `Verwijder dag van ${datum}`);
-  knopVerwijder.addEventListener("click", () => vraagDagVerwijderen(dag));
-
-  const knoppen = maakElement("div", "knoppen-rij");
-  knoppen.append(knopWijzig, knopVerwijder);
-  kaart.append(knoppen);
-  return kaart;
-}
-
-// Berekent de planning opnieuw en toont ze. De planning zelf wordt niet
-// bewaard. Vandaag wordt telkens opnieuw bepaald: de pagina kan over
-// middernacht open blijven.
-function toonPlanning() {
-  const keuze = kiesTempo(planningInvoer.tempo, berekenTempo(geschiedenis));
-  bronTempo.textContent = keuze.bron ?? "";
-  meldingTempo.textContent = keuze.fout ?? "";
-
-  const planning = maakPlanning({
-    straten,
-    dagen: planningInvoer.dagen,
-    deadline: planningInvoer.deadline,
-    tempo: keuze.tempo,
-    gemist: gemisteNamen(geschiedenis),
-    vandaag: datumVan(Date.now())
-  });
-
-  planningSamenvatting.textContent = tekstSamenvatting(planning);
-  const metPlanning = planning.fout === null;
-  lijstDagen.replaceChildren(...planning.dagen.map((dag) => maakDagKaart(dag, metPlanning)));
-  lijstPastNiet.replaceChildren(...planning.pastNiet.map(maakPlanStraat));
-  vakPastNiet.hidden = planning.pastNiet.length === 0;
-}
-
-// Zonder dag: leeg formulier om toe te voegen. Met dag: wijzigen.
-function openDagFormulier(dag) {
-  if (dag) {
-    teWijzigenDagId = dag.id;
-    dagFormulierTitel.textContent = "Dag wijzigen";
-    veldDagDatum.value = dag.datum;
-    veldDagUren.value = String(dag.uren);
-  } else {
-    teWijzigenDagId = null;
-    dagFormulierTitel.textContent = "Dag toevoegen";
-    dagFormulier.reset();
-  }
-  dagFoutmelding.textContent = "";
-  dagFormulier.hidden = false;
-  veldDagDatum.focus();
-}
-
-function sluitDagFormulier() {
-  dagFormulier.hidden = true;
-  dagFormulier.reset();
-  dagFoutmelding.textContent = "";
-  teWijzigenDagId = null;
-}
-
-function vraagDagVerwijderen(dag) {
-  if (confirm(`Dag van ${toonDag(dag.datum)} verwijderen?`)) {
-    if (teWijzigenDagId === dag.id) {
-      sluitDagFormulier();
-    }
-    vervangPlanningInvoer({ dagen: verwijderDag(planningInvoer.dagen, dag.id).dagen });
-    // De knop is weg: de focus naar een vaste plaats op het scherm
-    knopDagToevoegen.focus();
-  }
-}
-
-dagFormulier.addEventListener("submit", (gebeurtenis) => {
-  gebeurtenis.preventDefault();
-  // Een ander tabblad verwijderde de dag: het formulier blijft open
-  if (teWijzigenDagId !== null && !planningInvoer.dagen.some((dag) => dag.id === teWijzigenDagId)) {
-    dagFoutmelding.textContent = FOUT_DAG_WEG;
-    return;
-  }
-  const gegevens = {
-    datum: veldDagDatum.value,
-    // Een leeg veld wordt NaN, zodat de controle het weigert
-    uren: veldDagUren.value === "" ? NaN : Number(veldDagUren.value)
-  };
-  const resultaat = teWijzigenDagId === null
-    ? voegDagToe(planningInvoer.dagen, gegevens)
-    : wijzigDag(planningInvoer.dagen, teWijzigenDagId, gegevens);
-
-  if (resultaat.fout !== null) {
-    dagFoutmelding.textContent = resultaat.fout;
-    return;
-  }
-  sluitDagFormulier();
-  vervangPlanningInvoer({ dagen: resultaat.dagen });
-  knopDagToevoegen.focus();
-});
-
-knopDagToevoegen.addEventListener("click", () => openDagFormulier(null));
-knopDagAnnuleer.addEventListener("click", sluitDagFormulier);
-
-// Elke toets in het tempo is een zelf ingevuld tempo. Een leeg veld
-// betekent: het tempo uit de geschiedenis.
-veldTempo.addEventListener("input", () => {
-  vervangPlanningInvoer({ tempo: veldTempo.value });
-});
-
-// Het veld verlaten terwijl het leeg is: het tempo uit de geschiedenis
-// weer tonen
-veldTempo.addEventListener("change", () => {
-  if (veldTempo.value === "") {
-    zetTempoVeld();
-  }
-});
-
-veldDeadline.addEventListener("input", () => {
-  vervangPlanningInvoer({ deadline: veldDeadline.value });
-});
+// De invoer van de planning lezen. Meteen bewaren, zodat morgen en
+// overmorgen van het eerste gebruik niet verschuiven als de pagina later
+// herlaadt.
+toestand.planningInvoer = haalPlanningOp(datumVan(Date.now()));
+bewaarPlanning(toestand.planningInvoer);
+startPlanning();
 
 // Ook tijdens een ronde: de tijd loopt gewoon door. Na het herladen toont
 // de app altijd de tab "Ronde".
 function openPlanning() {
   zetTempoVeld();
-  veldDeadline.value = planningInvoer.deadline;
+  veldDeadline.value = toestand.planningInvoer.deadline;
   toonPlanning();
   toonScherm("planning");
 }
@@ -1047,20 +696,20 @@ toonRonde();
 // pagina te herladen. Deze functie leest alleen en bewaart nooit iets,
 // anders blijven twee tabbladen elkaar oproepen.
 function vernieuwUitOpslag() {
-  straten = haalStratenOp();
-  geschiedenis = haalGeschiedenisOp();
-  ronde = haalRondeOp();
-  planningInvoer = haalPlanningOp(datumVan(Date.now()));
+  toestand.straten = haalStratenOp();
+  toestand.geschiedenis = haalGeschiedenisOp();
+  toestand.ronde = haalRondeOp();
+  toestand.planningInvoer = haalPlanningOp(datumVan(Date.now()));
 
   // Loopt er geen ronde meer, dan stopt de teller. Ook op Planning en
   // Geschiedenis kan hij nog lopen: zonder ronde gaf hij dan een fout.
-  if (ronde === null || ronde.finish !== null) {
+  if (toestand.ronde === null || toestand.ronde.finish !== null) {
     clearInterval(tellerInterval);
     tellerInterval = null;
   }
 
   // "Voeg eerst een straat toe" bij Start klopt niet meer
-  if (straten.length > 0) {
+  if (toestand.straten.length > 0) {
     startMelding.textContent = "";
   }
 
@@ -1072,7 +721,7 @@ function vernieuwUitOpslag() {
   if (tab === "ronde") {
     // Een open straatformulier blijft open, ook als er nu een ronde is.
     // Na Bewaar of Annuleer gaat de app naar die ronde.
-    if (formulier.hidden || ronde === null) {
+    if (formulier.hidden || toestand.ronde === null) {
       toonRonde();
     }
   } else if (tab === "planning") {
@@ -1081,7 +730,7 @@ function vernieuwUitOpslag() {
       zetTempoVeld();
     }
     if (document.activeElement !== veldDeadline) {
-      veldDeadline.value = planningInvoer.deadline;
+      veldDeadline.value = toestand.planningInvoer.deadline;
     }
     toonPlanning();
   } else {
