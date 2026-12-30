@@ -606,6 +606,47 @@ Bv. de browser blokkeert de opslag, of de opslag is vol.
 - Een geldige pauze heeft een begin. Het einde is een tijdstip, of leeg
   als de pauze nog loopt.
 
+### Twee tabbladen
+
+Staat de app in twee tabbladen open, dan mag het ene tabblad geen oude
+gegevens tonen. Bv. in tabblad A klikt de gebruiker op Finish. In tabblad B
+staat nog Onderweg, en daar vinkt hij een straat aan. Dan zou de ronde weer
+verder lopen en klopt de werktijd niet.
+
+Bewaart tabblad A iets, dan leest tabblad B alles opnieuw: de straten, de
+ronde, de vier velden van Resultaat, de geschiedenis en de invoer van de
+planning. B tekent de lijsten en het scherm opnieuw. B herlaadt de pagina
+niet, anders is de getypte tekst weg.
+
+- B blijft op dezelfde tab. Op de tab "Ronde" volgt het scherm de ronde:
+
+| In tabblad A | Tabblad B op de tab "Ronde" |
+|---|---|
+| Start | Onderweg, de teller loopt |
+| Pauze of Verder | Onderweg, met "Verder" of "Pauze" op de knop |
+| een vinkje | Onderweg, de wagen rijdt naar de nieuwe plaats |
+| Finish | Resultaat |
+| Nieuwe ronde | Mijn ronde |
+
+- Gaat B naar een ander scherm, dan telt een klik in de inhoud tot
+  0,5 seconde na de wissel niet (zie Navigatie). Zo vinkt B in het
+  voorbeeld geen straat meer aan na de finish.
+- Planning en Geschiedenis blijven open en tonen de nieuwe gegevens. De
+  staven van de grafiek groeien niet opnieuw.
+- Een open formulier blijft open, met de tekst erin. Een veld waarin de
+  gebruiker typt (Resultaat, tempo, deadline), houdt zijn tekst.
+- Een open straatformulier blijft open, ook als A een ronde start. Na
+  Bewaar of Annuleer gaat B naar Onderweg. Klikt B dan op Start, dan
+  toont B de ronde van A en begint ze geen tweede ronde.
+- Verwijdert A de ronde terwijl B op Onderweg staat, dan gaat B naar
+  Mijn ronde, zonder fout.
+
+| Situatie | Resultaat |
+|---|---|
+| B wijzigt een straat die A net verwijderd heeft, en klikt op Bewaar | het formulier blijft open, melding: "Deze straat is verwijderd in een ander tabblad." |
+| B wijzigt een dag die A net verwijderd heeft, en klikt op Bewaar | het formulier blijft open, melding: "Deze dag is verwijderd in een ander tabblad." |
+| De browser kan niet bewaren | geen gelijk houden en geen extra melding |
+
 
 
 ## Features

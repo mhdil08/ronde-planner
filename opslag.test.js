@@ -421,3 +421,16 @@ test("zonder parameter: een geblokkeerde localStorage geeft geen fout", () => {
     opslag.bewaarPlanning({ dagen: [], deadline: "", tempo: "" });
   });
 });
+
+test("twee tabbladen: alleen sleutels van de app tellen", () => {
+  assert.strictEqual(opslag.isSleutelVanApp(SLEUTEL_STRATEN), true);
+  assert.strictEqual(opslag.isSleutelVanApp(SLEUTEL_RONDE), true);
+  assert.strictEqual(opslag.isSleutelVanApp(SLEUTEL_PLANNING), true);
+  assert.strictEqual(opslag.isSleutelVanApp("andereApp.straten"), false);
+  assert.strictEqual(opslag.isSleutelVanApp("rondePlanner"), false);
+  assert.strictEqual(opslag.isSleutelVanApp(""), false);
+});
+
+test("twee tabbladen: alles gewist in een ander tabblad (sleutel null) telt", () => {
+  assert.strictEqual(opslag.isSleutelVanApp(null), true);
+});

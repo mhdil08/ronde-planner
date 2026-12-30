@@ -74,6 +74,25 @@ function wis(opslag, sleutel) {
   }
 }
 
+// --- Twee tabbladen ---
+
+// Hoort deze sleutel bij de app? null betekent: een ander tabblad wiste
+// alles in één keer (localStorage.clear()).
+export function isSleutelVanApp(sleutel) {
+  return sleutel === null || sleutel.startsWith("rondePlanner.");
+}
+
+// Bewaart een ander tabblad iets, dan stuurt de browser een
+// storage-gebeurtenis naar dit tabblad. Het tabblad dat bewaart, krijgt
+// er zelf geen.
+export function bijWijzigingInAnderTabblad(functie) {
+  window.addEventListener("storage", (gebeurtenis) => {
+    if (isSleutelVanApp(gebeurtenis.key)) {
+      functie();
+    }
+  });
+}
+
 // --- Straten ---
 
 export function bewaarStraten(straten, opslag = browserOpslag()) {

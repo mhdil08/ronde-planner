@@ -20,7 +20,8 @@ import {
   haalGeschiedenisOp,
   bewaarPlanning,
   haalPlanningOp,
-  bijOpslagFout
+  bijOpslagFout,
+  bijWijzigingInAnderTabblad
 } from "./opslag.js";
 import {
   startRonde,
@@ -130,6 +131,8 @@ const FOUT_GETAL = "Vul een getal van 0 of meer in";
 const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
 const GEEN_TEMPO = "Nog geen tempo: er is nog geen ronde van minstens 5 minuten.";
 const FOUT_OPSLAG = "Je gegevens worden niet bewaard in deze browser.";
+const FOUT_STRAAT_WEG = "Deze straat is verwijderd in een ander tabblad.";
+const FOUT_DAG_WEG = "Deze dag is verwijderd in een ander tabblad.";
 
 // Lukt lezen of bewaren niet, dan werkt de app verder in het geheugen.
 // De melding verschijnt hoogstens één keer en blijft tot de pagina herlaadt.
@@ -311,6 +314,11 @@ function vraagVerwijderen(straat) {
 
 formulier.addEventListener("submit", (gebeurtenis) => {
   gebeurtenis.preventDefault();
+  // Een ander tabblad verwijderde de straat: het formulier blijft open
+  if (teWijzigenId !== null && !straten.some((straat) => straat.id === teWijzigenId)) {
+    toonFout(FOUT_STRAAT_WEG);
+    return;
+  }
   const gegevens = {
     naam: veldNaam.value,
     gemeente: veldGemeente.value,
@@ -327,10 +335,22 @@ formulier.addEventListener("submit", (gebeurtenis) => {
   }
   vervangStraten(resultaat.straten);
   sluitFormulier();
+  toonRondeVanAnderTabblad();
 });
 
+// Startte een ander tabblad een ronde terwijl dit formulier open was, dan
+// nu pas naar Onderweg: zo ging de getypte tekst niet verloren
+function toonRondeVanAnderTabblad() {
+  if (ronde !== null && openScherm === "voorbereiden") {
+    toonRonde();
+  }
+}
+
 knopStraatToevoegen.addEventListener("click", () => openFormulier(null));
-knopAnnuleer.addEventListener("click", sluitFormulier);
+knopAnnuleer.addEventListener("click", () => {
+  sluitFormulier();
+  toonRondeVanAnderTabblad();
+});
 
 // --- Straat zoeken bij Digitaal Vlaanderen ---
 
@@ -658,6 +678,11 @@ function vervangRonde(nieuweRonde) {
 }
 
 knopStart.addEventListener("click", () => {
+  // Een ander tabblad startte al een ronde: die tonen, geen tweede beginnen
+  if (ronde !== null) {
+    toonRonde();
+    return;
+  }
   const resultaat = startRonde(straten, Date.now());
   if (resultaat.fout !== null) {
     startMelding.textContent = resultaat.fout;
@@ -954,6 +979,11 @@ function vraagDagVerwijderen(dag) {
 
 dagFormulier.addEventListener("submit", (gebeurtenis) => {
   gebeurtenis.preventDefault();
+  // Een ander tabblad verwijderde de dag: het formulier blijft open
+  if (teWijzigenDagId !== null && !planningInvoer.dagen.some((dag) => dag.id === teWijzigenDagId)) {
+    dagFoutmelding.textContent = FOUT_DAG_WEG;
+    return;
+  }
   const gegevens = {
     datum: veldDagDatum.value,
     // Een leeg veld wordt NaN, zodat de controle het weigert
@@ -1010,3 +1040,67 @@ for (const [naam, veld] of Object.entries(velden)) {
 
 toonAlles();
 toonRonde();
+
+// --- Twee tabbladen ---
+
+// Een ander tabblad bewaarde iets: alles opnieuw lezen en tonen, zonder de
+// pagina te herladen. Deze functie leest alleen en bewaart nooit iets,
+// anders blijven twee tabbladen elkaar oproepen.
+function vernieuwUitOpslag() {
+  straten = haalStratenOp();
+  geschiedenis = haalGeschiedenisOp();
+  ronde = haalRondeOp();
+  planningInvoer = haalPlanningOp(datumVan(Date.now()));
+
+  // Loopt er geen ronde meer, dan stopt de teller. Ook op Planning en
+  // Geschiedenis kan hij nog lopen: zonder ronde gaf hij dan een fout.
+  if (ronde === null || ronde.finish !== null) {
+    clearInterval(tellerInterval);
+    tellerInterval = null;
+  }
+
+  // "Voeg eerst een straat toe" bij Start klopt niet meer
+  if (straten.length > 0) {
+    startMelding.textContent = "";
+  }
+
+  // De lijsten opnieuw tekenen. De formulieren blijven zoals ze zijn.
+  toonAlles();
+
+  // De tab blijft dezelfde, alleen de inhoud wordt nieuw
+  const tab = tabVan(openScherm);
+  if (tab === "ronde") {
+    // Een open straatformulier blijft open, ook als er nu een ronde is.
+    // Na Bewaar of Annuleer gaat de app naar die ronde.
+    if (formulier.hidden || ronde === null) {
+      toonRonde();
+    }
+  } else if (tab === "planning") {
+    // Een veld waarin de gebruiker typt, houdt zijn tekst
+    if (document.activeElement !== veldTempo) {
+      zetTempoVeld();
+    }
+    if (document.activeElement !== veldDeadline) {
+      veldDeadline.value = planningInvoer.deadline;
+    }
+    toonPlanning();
+  } else {
+    toonGeschiedenis();
+  }
+
+  // De vier velden van Resultaat. Typt de gebruiker in Resultaat, dan houdt
+  // dat veld zijn tekst.
+  const bewaardeInvoer = haalInvoerOp();
+  for (const [naam, veld] of Object.entries(velden)) {
+    const typtHier = veld === document.activeElement && openScherm === "resultaat";
+    if (!typtHier) {
+      veld.value = bewaardeInvoer[naam];
+    }
+  }
+  // Alleen in Resultaat: daar is er zeker een gestopte ronde
+  if (openScherm === "resultaat") {
+    toonKosten();
+  }
+}
+
+bijWijzigingInAnderTabblad(vernieuwUitOpslag);
