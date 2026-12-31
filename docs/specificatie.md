@@ -53,6 +53,19 @@ per uur = netto winst / werktijd in uren
 | 77,84 euro | 9.00 | 14.00 | 1 uur | 19,46 euro per uur |
 | 77,84 euro | 9.00 | 9.00 | 0 | melding: "Nog geen werktijd gemeten" |
 
+Is de werktijd meer dan 0 maar korter dan 5 minuten, dan toont "Per uur"
+"Te kort: minstens 5 minuten", ook als er nog geen netto winst is. Precies
+5 minuten telt wel mee. Het is dezelfde grens als bij het gemiddelde tempo
+(zie Geschiedenis), ook vergeleken in hele milliseconden. Zonder die regel
+geeft 77,84 euro in 9 seconden 31136 euro per uur.
+
+| Netto winst | Werktijd | Per uur |
+|---|---|---|
+| 77,84 euro | 9 seconden | "Te kort: minstens 5 minuten" |
+| 77,84 euro | 4 min 59 s | "Te kort: minstens 5 minuten" |
+| 77,84 euro | precies 5 minuten | € 934,08 |
+| nog niet ingevuld | 9 seconden | "Te kort: minstens 5 minuten" |
+
 Bedragen worden pas op het scherm afgerond op 2 cijfers na de komma.
 
 | Bedrag | Op het scherm |
@@ -230,6 +243,8 @@ Voorbeelden met een werktijd van 4 uur:
   Wat ervan afhangt, toont "–".
 - Is de werktijd 0, dan toont per uur "Nog geen werktijd gemeten", ook als
   nog niet alle velden ingevuld zijn.
+- Is de werktijd meer dan 0 maar korter dan 5 minuten, dan toont per uur
+  "Te kort: minstens 5 minuten", ook als nog niet alle velden ingevuld zijn.
 - Per uur verschijnt als bedrag, bv. "€ 19,46", zonder "per uur" erachter:
   dat staat al in het label.
 - De vier waarden blijven bewaard na het herladen van de pagina.
@@ -365,6 +380,7 @@ De hoogte rekent met het afgeronde tempo: 133 / 150 is 88,7 %.
 | Bedragen niet ingevuld | de ronde wordt bewaard, netto winst en per uur tonen "–" |
 | Een negatief bedrag | bewaard als niet ingevuld, dus ook "–" |
 | Werktijd 0 | per uur: "Nog geen werktijd gemeten", zoals in Resultaat |
+| Werktijd meer dan 0 maar korter dan 5 minuten | per uur: "Te kort: minstens 5 minuten", zoals in Resultaat |
 | Totaal 0 huizen | percentage: "–" |
 | Later een straat verwijderen | een oude ronde verandert niet, de namen van de gemiste straten blijven staan |
 | Geen rondes | in de lijst "Nog geen rondes bewaard" |

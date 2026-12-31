@@ -16,16 +16,13 @@ import {
   berekenPercentage,
   berekenBenzinekost,
   berekenNettoWinst,
-  berekenPerUur
+  berekenPerUur,
+  MINIMALE_WERKTIJD
 } from "./berekeningen.js";
 import { werktijdTotNu, gedaneHuizen, gemisteStraten } from "./ronde.js";
 import { totaalHuizen } from "./straten.js";
 
 const MS_PER_UUR = 3600000;
-
-// Een ronde met minder werktijd telt niet mee voor het tempo: 5 minuten,
-// in milliseconden. Precies 5 minuten telt wel mee.
-export const MINIMALE_WERKTIJD = 5 * 60 * 1000;
 
 // Maakt van een gestopte ronde een ronde voor de geschiedenis.
 // invoer is de tekst van de vier velden van Resultaat, bv. { kilometers: "20", ... }

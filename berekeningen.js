@@ -43,14 +43,22 @@ export function berekenPerUur(nettoWinst, werktijdInUren) {
   return nettoWinst / werktijdInUren;
 }
 
+// Een ronde met minder werktijd telt niet mee voor het tempo en voor
+// "Per uur": 5 minuten, in milliseconden. Precies 5 minuten telt wel mee.
+export const MINIMALE_WERKTIJD = 5 * 60 * 1000;
+
 export const FOUT_WERKTIJD = "Nog geen werktijd gemeten";
+export const FOUT_TE_KORT = "Te kort: minstens 5 minuten";
 
 // Regel 4: de tekst bij "Per uur", zoals in Resultaat en Geschiedenis.
-// Werktijd 0: de melding, ook zonder netto winst. Geen netto winst: "–".
-// Anders het bedrag, bv. "€ 19,46".
+// Werktijd 0 of korter dan 5 minuten: een melding, ook zonder netto winst.
+// Geen netto winst: "–". Anders het bedrag, bv. "€ 19,46".
 export function tekstPerUur(nettoWinst, werktijdInUren) {
   if (werktijdInUren <= 0) {
     return FOUT_WERKTIJD;
+  }
+  if (Math.round(werktijdInUren * 3600000) < MINIMALE_WERKTIJD) {
+    return FOUT_TE_KORT;
   }
   const perUur = berekenPerUur(nettoWinst, werktijdInUren);
   return perUur === null ? "–" : toonBedrag(perUur);

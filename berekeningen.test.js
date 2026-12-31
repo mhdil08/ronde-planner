@@ -123,3 +123,20 @@ test("per uur: werktijd 0 toont de melding", () => {
 test("per uur: werktijd 0 toont de melding, ook zonder netto winst", () => {
   assert.strictEqual(tekstPerUur(null, 0), "Nog geen werktijd gemeten");
 });
+
+test("per uur: 9 seconden werktijd is te kort", () => {
+  assert.strictEqual(tekstPerUur(77.84, 9 / 3600), "Te kort: minstens 5 minuten");
+});
+
+test("per uur: 4 min 59 s werktijd is te kort", () => {
+  assert.strictEqual(tekstPerUur(77.84, 299 / 3600), "Te kort: minstens 5 minuten");
+});
+
+test("per uur: precies 5 minuten werktijd telt wel mee", () => {
+  // 77,84 euro in 5 minuten: 77,84 * 12 = 934,08 euro per uur
+  assert.strictEqual(tekstPerUur(77.84, 5 / 60), "€ 934,08");
+});
+
+test("per uur: 9 seconden werktijd is te kort, ook zonder netto winst", () => {
+  assert.strictEqual(tekstPerUur(null, 9 / 3600), "Te kort: minstens 5 minuten");
+});
