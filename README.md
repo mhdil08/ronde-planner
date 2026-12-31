@@ -119,9 +119,14 @@ verder en vul je het aantal huizen zelf in.
 
 ## Privacy
 
-Alles blijft in je eigen browser (localStorage). Alleen de tekst in het
-zoekveld gaat naar Digitaal Vlaanderen. De voorbeelden in de app zijn
-verzonnen.
+Alles blijft in je eigen browser (localStorage), behalve wat nodig is om
+straten te zoeken. Naar Digitaal Vlaanderen gaan alleen:
+
+- de tekst in het zoekveld, voor de suggesties;
+- de straat en de gemeente van de suggestie die je kiest, om het aantal
+  adressen op te vragen.
+
+De voorbeelden in de app zijn verzonnen.
 
 ## AI-gebruik
 

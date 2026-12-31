@@ -339,8 +339,8 @@ h2:focus-visible {
 }
 
 /* --- De ronde weg in Onderweg ---
-   app.js zet alleen --klaar: het percentage, van 0 tot 100. Alle cirkels
-   hebben pathLength="100", dus 1px op de cirkel is 1 %. */
+   scherm-onderweg.js zet alleen --klaar: het percentage, van 0 tot 100.
+   Alle cirkels hebben pathLength="100", dus 1px op de cirkel is 1 %. */
 
 .weg-vak {
   --klaar: 0;
@@ -699,8 +699,8 @@ h2:focus-visible {
 }
 
 /* Grafiek "Huizen per uur": evenveel kolommen als staven, de oudste links.
-   app.js zet alleen --hoogte (in procent) op elke staaf en op de
-   stippellijn. 100 % is --staaf-ruimte hoog. */
+   scherm-geschiedenis.js zet alleen --hoogte (in procent) op elke staaf en
+   op de stippellijn. 100 % is --staaf-ruimte hoog. */
 .grafiek {
   --staaf-ruimte: 140px;
   --getal-hoogte: 1.5rem;       /* ruimte voor het getal boven 100 % */

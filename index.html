@@ -14,7 +14,7 @@
     <div class="kop-inhoud">
       <h1>Ronde Planner</h1>
       <!-- Op een gsm vast onderaan, vanaf 800px hier bovenaan (zie style.css).
-           app.js zet aria-current="page" op de knop van het open scherm. -->
+           navigatie.js zet aria-current="page" op de knop van het open scherm. -->
       <nav class="navigatie" id="navigatie" aria-label="Hoofdmenu">
         <button type="button" class="nav-knop" data-tab="ronde" aria-current="page">Ronde</button>
         <button type="button" class="nav-knop" data-tab="planning">Planning</button>
@@ -34,7 +34,7 @@
       <h2>Mijn ronde</h2>
       <p class="overzicht" id="overzicht"></p>
 
-      <!-- app.js vult deze lijst. Vanaf 800px in twee kolommen. -->
+      <!-- scherm-mijn-ronde.js vult deze lijst. Vanaf 800px in twee kolommen. -->
       <ul class="straten kolommen" id="lijst-mijn-ronde"></ul>
 
       <button type="button" class="knop" id="knop-straat-toevoegen">Straat toevoegen</button>
@@ -51,7 +51,7 @@
                  aria-describedby="hint-naam">
         </label>
         <p class="hint" id="hint-naam">Wat je hier typt, gaat naar Digitaal Vlaanderen om straten te zoeken.</p>
-        <!-- Suggesties van Digitaal Vlaanderen: app.js vult de lijst.
+        <!-- Suggesties van Digitaal Vlaanderen: straat-zoeken.js vult de lijst.
              Pijltjes kiezen, Enter neemt over, Escape sluit. -->
         <div class="suggesties-vak" id="suggesties-vak" hidden>
           <ul class="suggesties" id="suggesties" role="listbox" aria-label="Suggesties"></ul>
@@ -82,8 +82,9 @@
     <section class="scherm" id="onderweg" hidden>
       <h2>Onderweg</h2>
 
-      <!-- Een ronde weg die toont hoeveel van de ronde klaar is. app.js zet
-           alleen --klaar (0 tot 100), style.css tekent en laat de wagen rijden.
+      <!-- Een ronde weg die toont hoeveel van de ronde klaar is.
+           scherm-onderweg.js zet alleen --klaar (0 tot 100), style.css tekent
+           en laat de wagen rijden.
            De tekening is verborgen voor schermlezers: het percentage in het
            midden is gewone tekst. -->
       <div class="weg-vak" id="weg-vak">
@@ -123,11 +124,11 @@
       <p class="weg-klaar" id="weg-klaar" role="status"></p>
 
       <p class="uitleg">Tik op een straat als ze klaar is.</p>
-      <!-- app.js vult deze lijst. Vanaf 800px in twee kolommen. -->
+      <!-- scherm-onderweg.js vult deze lijst. Vanaf 800px in twee kolommen. -->
       <ul class="straten kolommen" id="lijst-onderweg"></ul>
 
       <div class="knoppen-rij">
-        <!-- app.js zet de tekst op "Verder" tijdens een pauze -->
+        <!-- navigatie.js zet de tekst op "Verder" tijdens een pauze -->
         <button type="button" class="knop" id="knop-pauze">Pauze</button>
         <button type="button" class="knop knop-hoofd" id="knop-finish">Finish</button>
       </div>
@@ -137,8 +138,8 @@
     <section class="scherm scherm-smal" id="resultaat" hidden>
       <h2>Resultaat</h2>
 
-      <!-- app.js rekent opnieuw bij elke toets. Onder elk veld een melding
-           bij een negatief getal, een lege melding is onzichtbaar. -->
+      <!-- scherm-resultaat.js rekent opnieuw bij elke toets. Onder elk veld
+           een melding bij een negatief getal, een lege melding is onzichtbaar. -->
       <div class="velden">
         <label class="veld">
           <span>Gereden kilometers</span>
@@ -169,7 +170,7 @@
         </div>
         <div class="rij">
           <dt>Gemiste straten</dt>
-          <!-- app.js zet hier elke gemiste straat op een eigen regel -->
+          <!-- scherm-resultaat.js zet hier elke gemiste straat op een eigen regel -->
           <dd id="resultaat-gemist">–</dd>
         </div>
         <div class="rij">
@@ -218,12 +219,12 @@
         </div>
       </div>
 
-      <!-- app.js vult deze lijst. Vanaf 800px in twee kolommen. -->
+      <!-- scherm-geschiedenis.js vult deze lijst. Vanaf 800px in twee kolommen. -->
       <ul class="rondes kolommen" id="lijst-geschiedenis"></ul>
     </section>
 
     <!-- Scherm 5: de straten verdelen over de dagen tot de deadline.
-         app.js berekent de planning opnieuw bij elke wijziging. -->
+         scherm-planning.js berekent de planning opnieuw bij elke wijziging. -->
     <section class="scherm" id="planning" hidden>
       <h2>Planning</h2>
       <p class="samenvatting" id="planning-samenvatting" role="status"></p>
@@ -244,8 +245,8 @@
       </div>
 
       <h3>Dagen</h3>
-      <!-- app.js vult deze lijst, op datum. Vanaf 800px in twee kolommen,
-           de straten binnen één dag blijven in één kolom. -->
+      <!-- scherm-planning.js vult deze lijst, op datum. Vanaf 800px in twee
+           kolommen, de straten binnen één dag blijven in één kolom. -->
       <ul class="rondes kolommen" id="lijst-dagen"></ul>
 
       <button type="button" class="knop" id="knop-dag-toevoegen">Dag toevoegen</button>

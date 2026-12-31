@@ -25,5 +25,7 @@ adressen geeft. Zelf typen blijft altijd mogelijk.
 - Busnummers tellen mee. Het aantal is dus een voorstel dat de gebruiker
   kan aanpassen.
 - Zonder internet, of als de dienst stopt, typt de gebruiker alles zelf.
-- De tekst in het zoekveld gaat naar Digitaal Vlaanderen.
+- De tekst in het zoekveld gaat naar Digitaal Vlaanderen. Kiest de
+  gebruiker een suggestie, dan gaan ook die straat en gemeente ernaartoe,
+  om het aantal adressen op te vragen.
 - De app wacht 300 ms na de laatste toets, om de dienst niet te belasten.

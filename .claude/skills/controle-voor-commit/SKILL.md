@@ -18,7 +18,8 @@ git commit of git push uit: dat doet de gebruiker.
 4. Loop deze lijst af:
    - Geen wachtwoord, API key, echte naam of echt adres.
    - Geen `innerHTML`, wel `textContent`.
-   - Geen berekening van een regel in app.js: die hoort in een eigen
+   - Geen berekening van een regel in een bestand van het scherm (app.js,
+     navigatie.js, straat-zoeken.js, scherm-*.js): die hoort in een eigen
      bestand met tests.
    - Een nieuwe of gewijzigde regel heeft een test, met de twee kanten van
      elke grens.
