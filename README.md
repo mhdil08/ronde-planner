@@ -94,7 +94,7 @@ getest.
 | AGENTS.md | afspraken voor een agent |
 | CLAUDE.md | laat Claude Code AGENTS.md lezen |
 | .claude/skills/controle-voor-commit/ | mijn skill: controle voor elke commit |
-| proef/gps.html | losse proef met gps, geen deel van de app |
+
 | package.json | het commando `npm test` |
 | LICENSE | MIT-licentie voor mijn code |
 
@@ -134,6 +134,7 @@ beslissingen, voerde de commits uit en testte de app zelf.
   en het opsplitsen van app.js.
 - **Claude app, model Claude Opus 5.6**: plannen nakijken, de meeste
   prompts, de teksten van de beslissingen en deze README, de skill,
-  proef/gps.html, een simulatie voor beslissing 004 en tests in de browser.
+  een proef met gps die later verwijderd is, een proef met gps die later verwijderd is, een simulatie voor
+  beslissing 004 en tests in de browser.
 
 Bij elke commit staat wat de agent deed en wat gecontroleerd is.
