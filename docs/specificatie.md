@@ -381,8 +381,15 @@ Een straat heeft een naam, een gemeente en een aantal huizen.
 | leeg of alleen spaties | Voorbeeldgemeente | 120 | melding: "Vul de naam van de straat in" |
 | Kerkstraat | leeg of alleen spaties | 120 | melding: "Vul de gemeente in" |
 | Kerkstraat | Voorbeeldgemeente | 0, -3, 12,5 of leeg | melding: "Vul een geheel aantal huizen van 1 of meer in" |
+| Kerkstraat | Voorbeeldgemeente | 10000 | straat wordt bewaard |
+| Kerkstraat | Voorbeeldgemeente | 10001 of meer | melding: "Een straat heeft hoogstens 10000 huizen" |
+| 100 tekens | Voorbeeldgemeente | 120 | straat wordt bewaard |
+| 101 tekens of meer | Voorbeeldgemeente | 120 | melding: "De naam van de straat heeft hoogstens 100 tekens" |
+| Kerkstraat | 100 tekens | 120 | straat wordt bewaard |
+| Kerkstraat | 101 tekens of meer | 120 | melding: "De gemeente heeft hoogstens 100 tekens" |
 
-Spaties vooraan en achteraan de naam en de gemeente tellen niet mee.
+Spaties vooraan en achteraan de naam en de gemeente tellen niet mee, ook
+niet voor de 100 tekens.
 
 Dezelfde straat mag meer dan één keer in dezelfde gemeente staan.
 
@@ -409,6 +416,9 @@ Bron: Digitaal Vlaanderen. Twee gratis diensten, zonder API key:
 Terwijl de gebruiker de naam van de straat typt, toont de app maximaal
 5 suggesties onder het veld, met "Bron: Digitaal Vlaanderen" eronder. Ze
 vraagt er 5 aan de dienst.
+
+Onder het veld "Naam van de straat" staat altijd: "Wat je hier typt, gaat
+naar Digitaal Vlaanderen om straten te zoeken."
 
 - Zoeken begint pas vanaf 3 letters (spaties vooraan en achteraan tellen
   niet mee) en 300 ms
@@ -626,8 +636,8 @@ Bv. de browser blokkeert de opslag, of de opslag is vol.
 | een deadline met een foute vorm | de deadline wordt leeg: "Kies een deadline" |
 
 - Een geldige straat heeft een getal als id en volgt de regels van
-  Straten: een naam en een gemeente die niet leeg zijn, en een geheel
-  aantal huizen van 1 of meer.
+  Straten: een naam en een gemeente die niet leeg zijn en elk hoogstens
+  100 tekens hebben, en een geheel aantal huizen van 1 tot en met 10000.
 - Een geldige ronde in de geschiedenis: id, datum en werktijd zijn
   getallen, de werktijd is 0 of meer. Gedane huizen en totaal huizen zijn
   gehele getallen van 0 of meer. Kilometers, verbruik, prijs per liter en

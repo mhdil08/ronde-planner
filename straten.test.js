@@ -114,6 +114,53 @@ test("de meldingen hebben de tekst uit de specificatie", () => {
   assert.strictEqual(FOUT_HUIZEN, "Vul een geheel aantal huizen van 1 of meer in");
 });
 
+// Grenzen: hoogstens 10000 huizen, en 100 tekens voor de naam en de gemeente
+
+test("10000 huizen mag", () => {
+  assert.strictEqual(controleerStraat("Kerkstraat", "Voorbeeldgemeente", 10000), null);
+});
+
+test("10001 huizen geeft een melding", () => {
+  assert.strictEqual(
+    controleerStraat("Kerkstraat", "Voorbeeldgemeente", 10001),
+    "Een straat heeft hoogstens 10000 huizen"
+  );
+});
+
+test("1e308 huizen geeft een melding", () => {
+  assert.strictEqual(
+    controleerStraat("Kerkstraat", "Voorbeeldgemeente", 1e308),
+    "Een straat heeft hoogstens 10000 huizen"
+  );
+});
+
+test("een naam van 100 tekens mag", () => {
+  assert.strictEqual(controleerStraat("a".repeat(100), "Voorbeeldgemeente", 120), null);
+});
+
+test("een naam van 101 tekens geeft een melding", () => {
+  assert.strictEqual(
+    controleerStraat("a".repeat(101), "Voorbeeldgemeente", 120),
+    "De naam van de straat heeft hoogstens 100 tekens"
+  );
+});
+
+test("een gemeente van 100 tekens mag", () => {
+  assert.strictEqual(controleerStraat("Kerkstraat", "a".repeat(100), 120), null);
+});
+
+test("een gemeente van 101 tekens geeft een melding", () => {
+  assert.strictEqual(
+    controleerStraat("Kerkstraat", "a".repeat(101), 120),
+    "De gemeente heeft hoogstens 100 tekens"
+  );
+});
+
+test("spaties rond een naam en gemeente van 100 tekens tellen niet mee", () => {
+  const tekst = `  ${"a".repeat(100)}  `;
+  assert.strictEqual(controleerStraat(tekst, tekst, 120), null);
+});
+
 // Wijzigen
 
 test("een straat wijzigen past alleen die straat aan", () => {

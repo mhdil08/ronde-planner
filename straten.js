@@ -5,6 +5,13 @@
 export const FOUT_NAAM = "Vul de naam van de straat in";
 export const FOUT_GEMEENTE = "Vul de gemeente in";
 export const FOUT_HUIZEN = "Vul een geheel aantal huizen van 1 of meer in";
+export const FOUT_NAAM_TE_LANG = "De naam van de straat heeft hoogstens 100 tekens";
+export const FOUT_GEMEENTE_TE_LANG = "De gemeente heeft hoogstens 100 tekens";
+export const FOUT_TE_VEEL_HUIZEN = "Een straat heeft hoogstens 10000 huizen";
+
+// De grenzen, zie docs/specificatie.md
+const MAX_TEKENS = 100;
+const MAX_HUIZEN = 10000;
 
 // De vier straten die de app toont bij het eerste gebruik
 export function voorbeeldStraten() {
@@ -19,14 +26,25 @@ export function voorbeeldStraten() {
 // Geeft een foutmelding terug, of null als alles klopt.
 // Spaties vooraan en achteraan tellen niet mee.
 export function controleerStraat(naam, gemeente, huizen) {
-  if (String(naam ?? "").trim() === "") {
+  const naamTekst = String(naam ?? "").trim();
+  if (naamTekst === "") {
     return FOUT_NAAM;
   }
-  if (String(gemeente ?? "").trim() === "") {
+  if (naamTekst.length > MAX_TEKENS) {
+    return FOUT_NAAM_TE_LANG;
+  }
+  const gemeenteTekst = String(gemeente ?? "").trim();
+  if (gemeenteTekst === "") {
     return FOUT_GEMEENTE;
+  }
+  if (gemeenteTekst.length > MAX_TEKENS) {
+    return FOUT_GEMEENTE_TE_LANG;
   }
   if (!Number.isInteger(huizen) || huizen < 1) {
     return FOUT_HUIZEN;
+  }
+  if (huizen > MAX_HUIZEN) {
+    return FOUT_TE_VEEL_HUIZEN;
   }
   return null;
 }

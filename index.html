@@ -47,8 +47,10 @@
           <span>Naam van de straat</span>
           <input type="text" id="veld-naam" autocomplete="off"
                  role="combobox" aria-autocomplete="list"
-                 aria-expanded="false" aria-controls="suggesties">
+                 aria-expanded="false" aria-controls="suggesties"
+                 aria-describedby="hint-naam">
         </label>
+        <p class="hint" id="hint-naam">Wat je hier typt, gaat naar Digitaal Vlaanderen om straten te zoeken.</p>
         <!-- Suggesties van Digitaal Vlaanderen: app.js vult de lijst.
              Pijltjes kiezen, Enter neemt over, Escape sluit. -->
         <div class="suggesties-vak" id="suggesties-vak" hidden>
